@@ -425,18 +425,24 @@ function Planetarium({ addXp, setView }) {
   return <div className="zone-content planetarium-layout">
     <div className="planetarium-intro glass-card">
       <div>
-        <span className="eyebrow"><span className="live-dot" /> INTERACTIVE 3D SOLAR SYSTEM</span>
-        <h2>Space is your classroom.</h2>
-        <p>Choose a planet, inspect its world, and discover the science behind our cosmic neighbourhood.</p>
+        <span className="eyebrow"><span className="live-dot" /> SOLAR SYSTEM EXPLORER</span>
+        <h2>Our little corner of the universe.</h2>
+        <p>Select a planet to explore its place in the Solar System.</p>
       </div>
-      <div className="planetarium-intro-badge"><Orbit size={18} /><span>{visited.length} / {PLANETS.length}<small>WORLDS EXPLORED</small></span></div>
+      <div className="planetarium-intro-actions">
+        <div className="planetarium-intro-badge"><Orbit size={18} /><span>{visited.length} / {PLANETS.length}<small>WORLDS EXPLORED</small></span></div>
+        <button type="button" className="planetarium-back" onClick={() => setView("dashboard")}><ArrowLeft size={14} /> Back to galaxy</button>
+      </div>
     </div>
 
     <div className="planetarium-main-grid">
       <section className="planetarium-stage-card glass-card">
         <div className="planetarium-stage-head">
-          <div><span className="eyebrow">THE SOLAR SYSTEM</span><strong>Planetary explorer <i className="planetarium-live-dot" /></strong></div>
-          <span className="planetarium-stage-hint">CLICK A PLANET TO INSPECT</span>
+          <div><span className="eyebrow">THE SOLAR SYSTEM</span><strong>Explore the planets</strong></div>
+          <span className="planetarium-stage-hint">SELECT A PLANET</span>
+        </div>
+        <div className="planet-selector" aria-label="Choose a planet">
+          {PLANETS.map((planet) => <button key={planet.id} type="button" className={selectedId === planet.id ? "active" : ""} style={{ "--planet-color": planet.color }} aria-pressed={selectedId === planet.id} onClick={() => visitPlanet(planet.id)}><span />{planet.name}{visited.includes(planet.id) && <Check size={12} />}</button>)}
         </div>
         <div className="planetarium-stage">
           <div className="planetarium-stage-glow" />
@@ -448,14 +454,11 @@ function Planetarium({ addXp, setView }) {
           <button className="planetarium-play" onClick={() => setPaused((value) => !value)}>{paused ? <Play size={14} /> : <Pause size={14} />}{paused ? "Resume orbits" : "Pause orbits"}</button>
           <div className="planet-speed-control"><label htmlFor="planet-speed">ORBIT SPEED</label><input id="planet-speed" type="range" min="0.3" max="2.5" step="0.1" value={speed} onChange={(event) => setSpeed(Number(event.target.value))} /><strong>{speed.toFixed(1)}×</strong></div>
         </div>
-        <div className="planet-selector">
-          {PLANETS.map((planet) => <button key={planet.id} className={selectedId === planet.id ? "active" : ""} onClick={() => visitPlanet(planet.id)}><span style={{ background: planet.color }} />{planet.name}{visited.includes(planet.id) && <Check size={12} />}</button>)}
-        </div>
       </section>
 
       <aside className="planetarium-detail-column">
         <motion.div className="planet-detail-card glass-card" key={selected.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="planet-detail-top"><span className="eyebrow">PLANET PROFILE</span><span className="planet-profile-index">0{PLANETS.findIndex((planet) => planet.id === selected.id) + 1} / 04</span></div>
+          <div className="planet-detail-top"><span className="eyebrow">PLANET PROFILE</span><span className="planet-profile-index">0{PLANETS.findIndex((planet) => planet.id === selected.id) + 1} / {String(PLANETS.length).padStart(2, "0")}</span></div>
           <div className="planet-detail-orb" style={{ "--planet-color": selected.color }}><i /><b /></div>
           <span className="planet-detail-type">{selected.type}</span>
           <h3>{selected.name}</h3>
