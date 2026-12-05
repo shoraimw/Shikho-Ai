@@ -62,6 +62,10 @@ To create a production build, run `npm run build`, then `npm run preview`.
 - **Google Fonts:** used for typography.
 - No external AI model is called by this frontend prototype.
 
+## Aethermind phase guardrail
+
+For the December 5 Round 1 submission, this repository is intentionally limited to a static frontend prototype and documentation. The official rulebook permits the frontend mockup during the Round 1 window but prohibits backend logic, database schemas, API integrations, and AI/ML implementations before **December 11, 2026 at 12:00 PM**. Keep this repository frontend-only until that build window opens.
+
 ## Deployment
 
 The intended hosting platform is Vercel. When the Vercel project is connected to this GitHub repository and its production branch is `main`, pushes to `main` can trigger automatic deployments. The Vercel project and deployment are managed in the hosting account that owns them.
