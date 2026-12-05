@@ -685,3 +685,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   .stats-disclosure .stat-card strong{font-size:20px}
   .stats-disclosure .stat-card span{font-size:11px}
 }
+
+
+/* Persistent in-app back navigation */
+.topbar-back{display:grid!important;flex-shrink:0;width:36px;height:36px;color:#c5cde5}
+.topbar-back:disabled{opacity:.35;cursor:not-allowed}
+.topbar-back:not(:disabled):hover{color:#e4dcff;border-color:rgba(169,146,255,.4);background:rgba(169,146,255,.09)}
+@media(max-width:620px){
+  .topbar{gap:10px;padding:0 14px}
+  .topbar-back{width:33px;height:33px}
+}
