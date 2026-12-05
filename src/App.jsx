@@ -530,7 +530,7 @@ function Planetarium({ addXp, setView }) {
         <div className="planetarium-stage">
           <div className="planetarium-stage-glow" />
           <div className="planetarium-stage-stars" />
-          <PlanetariumScene selectedPlanet={selectedId} onSelect={visitPlanet} speed={speed} paused={paused} />
+          <PlanetariumScene selectedPlanet={selectedId} onSelect={visitPlanet} onPortalSelect={(id) => { visitPlanet(id); const destinationsByPlanet = { mercury: "science", venus: "chemistry", earth: "biology", mars: "challenge", jupiter: "math", saturn: "flashcards", uranus: "mentor", neptune: "english" }; setView(destinationsByPlanet[id] || "dashboard"); }} speed={speed} paused={paused} />
           <div className="planetarium-stage-caption"><span>NOT TO SCALE</span><span>INTERACTIVE MODEL · ORBIT SPEED SIMULATION</span></div>
         </div>
         <div className="planetarium-controls">
