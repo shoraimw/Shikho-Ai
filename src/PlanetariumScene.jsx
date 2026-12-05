@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export const PLANETS = [
-  {
+{
     id: "mercury",
     name: "Mercury",
     subtitle: "The swift, cratered world",
@@ -18,55 +18,7 @@ export const PLANETS = [
     fact: "Mercury is the smallest planet in our Solar System. Its surface is covered with impact craters, and it completes an orbit around the Sun in just 88 Earth days.",
     mission: "Find out why Mercury has such extreme temperature changes."
   },
-  {
-    id: "earth",
-    name: "Earth",
-    subtitle: "Our pale blue home",
-    type: "TERRESTRIAL PLANET",
-    distance: "149.6 million km",
-    year: "365.25 days",
-    color: "#54b9e9",
-    radius: 0.72,
-    orbit: 3.45,
-    speed: 0.2,
-    phase: 2.1,
-    texture: "earth",
-    fact: "Earth is the only world currently known to support life. Liquid water covers about 71% of its surface, and its atmosphere helps protect living things.",
-    mission: "Explore how Earth's atmosphere and liquid water make life possible."
-  },
-  {
-    id: "jupiter",
-    name: "Jupiter",
-    subtitle: "King of the giant planets",
-    type: "GAS GIANT",
-    distance: "778.6 million km",
-    year: "11.86 Earth years",
-    color: "#d9a879",
-    radius: 1.02,
-    orbit: 4.85,
-    speed: 0.105,
-    phase: 4.05,
-    texture: "bands",
-    fact: "Jupiter is the largest planet in the Solar System. Its colourful cloud bands are driven by powerful atmospheric winds, and the Great Red Spot is a huge storm.",
-    mission: "Spot the Great Red Spot and learn how giant storms form."
-  },
-  {
-    id: "saturn",
-    name: "Saturn",
-    subtitle: "The ringed wonder",
-    type: "GAS GIANT",
-    distance: "1.43 billion km",
-    year: "29.45 Earth years",
-    color: "#e6c18e",
-    radius: 0.9,
-    orbit: 6.25,
-    speed: 0.068,
-    phase: 5.45,
-    texture: "saturn",
-    fact: "Saturn's rings are made mostly of countless pieces of ice and rocky material. The planet is less dense than water, although it is far too large to float in an ocean.",
-    mission: "Investigate what Saturn's rings are made of and how they stay in orbit."
-  },
-  {
+{
     id: "venus",
     name: "Venus",
     subtitle: "The cloud-covered world",
@@ -82,7 +34,23 @@ export const PLANETS = [
     fact: "Venus has a thick atmosphere rich in carbon dioxide. Its powerful greenhouse effect makes it the hottest planet in our Solar System.",
     mission: "Discover why Venus is hotter than Mercury."
   },
-  {
+{
+    id: "earth",
+    name: "Earth",
+    subtitle: "Our pale blue home",
+    type: "TERRESTRIAL PLANET",
+    distance: "149.6 million km",
+    year: "365.25 days",
+    color: "#54b9e9",
+    radius: 0.72,
+    orbit: 3.45,
+    speed: 0.2,
+    phase: 2.1,
+    texture: "earth",
+    fact: "Earth is the only world currently known to support life. Liquid water covers about 71% of its surface, and its atmosphere helps protect living things.",
+    mission: "Explore how Earth's atmosphere and liquid water make life possible."
+  },
+{
     id: "mars",
     name: "Mars",
     subtitle: "The red planet",
@@ -98,7 +66,39 @@ export const PLANETS = [
     fact: "Mars is a cold desert world with a thin atmosphere. It has the largest volcano known in the Solar System, Olympus Mons.",
     mission: "Explore the clues that suggest water once flowed on Mars."
   },
-  {
+{
+    id: "jupiter",
+    name: "Jupiter",
+    subtitle: "King of the giant planets",
+    type: "GAS GIANT",
+    distance: "778.6 million km",
+    year: "11.86 Earth years",
+    color: "#d9a879",
+    radius: 1.02,
+    orbit: 4.85,
+    speed: 0.105,
+    phase: 4.05,
+    texture: "bands",
+    fact: "Jupiter is the largest planet in the Solar System. Its colourful cloud bands are driven by powerful atmospheric winds, and the Great Red Spot is a huge storm.",
+    mission: "Spot the Great Red Spot and learn how giant storms form."
+  },
+{
+    id: "saturn",
+    name: "Saturn",
+    subtitle: "The ringed wonder",
+    type: "GAS GIANT",
+    distance: "1.43 billion km",
+    year: "29.45 Earth years",
+    color: "#e6c18e",
+    radius: 0.9,
+    orbit: 6.25,
+    speed: 0.068,
+    phase: 5.45,
+    texture: "saturn",
+    fact: "Saturn's rings are made mostly of countless pieces of ice and rocky material. The planet is less dense than water, although it is far too large to float in an ocean.",
+    mission: "Investigate what Saturn's rings are made of and how they stay in orbit."
+  },
+{
     id: "uranus",
     name: "Uranus",
     subtitle: "The tilted ice giant",
@@ -114,7 +114,7 @@ export const PLANETS = [
     fact: "Uranus rotates on its side, giving it extreme seasons. Its blue-green color comes from methane in its atmosphere.",
     mission: "Find out what makes Uranus rotate so differently."
   },
-  {
+{
     id: "neptune",
     name: "Neptune",
     subtitle: "The distant blue world",
