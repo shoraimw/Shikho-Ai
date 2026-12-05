@@ -168,40 +168,57 @@ function StatCard({ icon: Icon, label, value, detail, color, delay = 0 }) {
 }
 
 function WorldMap({ setView }) {
-  const nodes = [
-    { id: "science", label: "Science Lab", hint: "Experiment & discover", icon: FlaskConical, className: "world-science", color: "cyan", number: "01" },
-    { id: "math", label: "Math Arena", hint: "Solve the unknown", icon: Brain, className: "world-math", color: "violet", number: "02" },
-    { id: "mentor", label: "Alo Mentor", hint: "Ask anything", icon: Sparkles, className: "world-mentor", color: "pink", number: "03" },
-    { id: "challenge", label: "Quiz Galaxy", hint: "Timed boss battles", icon: Trophy, className: "world-challenge", color: "orange", number: "04" },
-    { id: "flashcards", label: "Memory Garden", hint: "Remember more", icon: Bookmark, className: "world-memory", color: "green", number: "05" },
-    { id: "biology", label: "Biology Cell Lab", hint: "Explore living cells", icon: Microscope, className: "world-biology", color: "green", number: "06" }
-  ];
+  const stars = Array.from({ length: 34 }, (_, index) => ({
+    left: (index * 37 + 11) % 97,
+    top: (index * 53 + 7) % 91,
+    size: index % 7 === 0 ? 3 : 1.5,
+    delay: (index % 9) * -0.7
+  }));
   return (
-    <div className="universe-scene">
-      <div className="scene-grid" /><div className="scene-nebula nebula-one" /><div className="scene-nebula nebula-two" />
-      <div className="scene-aurora aurora-one" /><div className="scene-aurora aurora-two" />
-      <div className="star-layer star-layer-one" /><div className="star-layer star-layer-two" /><div className="scene-starfield" />
-      <div className="scene-shooting-star shooting-one" /><div className="scene-shooting-star shooting-two" />
-      <motion.div className="scene-satellite satellite-left" animate={{ y: [0, -9, 0], rotate: [0, 18, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}><span /></motion.div>
-      <motion.div className="scene-satellite satellite-right" animate={{ y: [0, 8, 0], rotate: [0, -14, 0] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}><span /></motion.div>
-      <div className="orbit orbit-horizontal" /><div className="orbit orbit-vertical" /><div className="orbit orbit-diagonal" />
-      <motion.button type="button" className="universe-core" onClick={() => setView("planetarium")} aria-label="Open the interactive 3D planetarium" whileHover={{ scale: 1.045 }} animate={{ y: [0, -7, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
-        <div className="core-halo" /><PlanetariumScene compact />
-        <div className="core-ring ring-one" /><div className="core-ring ring-two" />
-        <div className="core-label"><Orbit size={12} /> OPEN 3D PLANETARIUM</div>
-      </motion.button>
-      {nodes.map((node, index) => {
-        const Icon = node.icon;
-        return <motion.button key={node.id} className={"world-portal " + node.className} onClick={() => setView(node.id)} initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1, y: [0, index % 2 ? -7 : 7, 0] }} transition={{ opacity: { delay: .15 + index * .1 }, scale: { delay: .15 + index * .1, type: "spring" }, y: { delay: index * .2, duration: 5 + index * .5, repeat: Infinity, ease: "easeInOut" } }} style={{ transformPerspective: 900 }} whileHover={{ scale: 1.1, y: -9, rotateX: -3, rotateY: index % 2 ? -4 : 4 }}>
-          <span className={"portal-platform " + node.color}><span className="portal-glow" /><Icon size={25} strokeWidth={1.8} /></span><span className="portal-copy"><small>WORLD {node.number}</small><strong>{node.label}</strong><em>{node.hint}</em></span><span className="portal-arrow"><ArrowUpRight size={13} /></span>
-        </motion.button>;
-      })}
-      <div className="scene-coordinates"><span>SECTOR 04.08</span><i /> KNOWLEDGE GALAXY</div>
-      <div className="scene-bottom-hint"><span className="pulse-dot" /> SELECT A PORTAL TO ENTER</div>
+    <div className="galaxy-entry-scene">
+      <div className="galaxy-entry-topline"><span>SECTOR 04.08 <i /> MILKY WAY</span><span><b /> A SOLAR SYSTEM AWAITS</span></div>
+      <div className="galaxy-entry-stars" aria-hidden="true">
+        {stars.map((star, index) => <i key={index} style={{ left: star.left + "%", top: star.top + "%", width: star.size + "px", height: star.size + "px", animationDelay: star.delay + "s" }} />)}
+      </div>
+      <div className="galaxy-entry-nebula nebula-blue" />
+      <div className="galaxy-entry-nebula nebula-violet" />
+      <div className="galaxy-artwork" aria-hidden="true">
+        <svg viewBox="0 0 700 420" role="presentation">
+          <defs>
+            <radialGradient id="galaxyCore"><stop offset="0" stopColor="#fff8d7"/><stop offset=".16" stopColor="#ffe69b"/><stop offset=".42" stopColor="#f2b9e9" stopOpacity=".8"/><stop offset="1" stopColor="#8e8aff" stopOpacity="0"/></radialGradient>
+            <linearGradient id="galaxyArm" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f8d98a"/><stop offset=".38" stopColor="#59d6f0"/><stop offset=".72" stopColor="#796de8"/><stop offset="1" stopColor="#b17de8" stopOpacity="0"/></linearGradient>
+            <filter id="galaxySoft"><feGaussianBlur stdDeviation="7"/></filter>
+          </defs>
+          <g className="galaxy-glow-arm" fill="none" stroke="url(#galaxyArm)" strokeLinecap="round">
+            <path d="M350 210 C430 170 506 205 495 264 C480 338 360 367 266 320 C153 264 165 125 285 72 C418 13 580 95 605 224" strokeWidth="34" opacity=".2" filter="url(#galaxySoft)"/>
+            <path d="M350 210 C430 170 506 205 495 264 C480 338 360 367 266 320 C153 264 165 125 285 72 C418 13 580 95 605 224" strokeWidth="15" opacity=".66" strokeDasharray="3 13"/>
+            <path d="M350 210 C270 250 194 215 205 156 C220 82 340 53 434 100 C547 156 535 295 415 348 C282 408 120 325 95 196" strokeWidth="29" opacity=".18" filter="url(#galaxySoft)"/>
+            <path d="M350 210 C270 250 194 215 205 156 C220 82 340 53 434 100 C547 156 535 295 415 348 C282 408 120 325 95 196" strokeWidth="13" opacity=".6" strokeDasharray="2 12"/>
+            <path d="M350 210 C385 120 470 111 515 157 C568 213 518 302 438 309 C330 319 267 234 300 151 C339 52 476 27 572 92" strokeWidth="8" opacity=".7" strokeDasharray="2 10"/>
+          </g>
+          <circle cx="350" cy="210" r="91" fill="url(#galaxyCore)" opacity=".35"/>
+          <circle cx="350" cy="210" r="35" fill="url(#galaxyCore)" opacity=".42" filter="url(#galaxySoft)"/>
+          <circle cx="350" cy="210" r="5" fill="#fff7d8"/>
+          <g fill="#f9e9b8">
+            <circle cx="255" cy="112" r="2.5"/><circle cx="470" cy="112" r="2"/><circle cx="540" cy="250" r="2.5"/><circle cx="240" cy="296" r="2"/><circle cx="395" cy="342" r="1.8"/><circle cx="160" cy="205" r="1.5"/><circle cx="475" cy="305" r="1.6"/>
+          </g>
+        </svg>
+      </div>
+      <div className="galaxy-entry-orbit orbit-a" /><div className="galaxy-entry-orbit orbit-b" /><div className="galaxy-entry-orbit orbit-c" />
+      <button type="button" className="galaxy-solar-system" onClick={() => setView("planetarium")} aria-label="Open the interactive 3D solar system planetarium">
+        <span className="solar-system-halo" />
+        <span className="solar-system-sun" />
+        <span className="solar-orbit orbit-one"><i className="solar-planet mercury" /></span>
+        <span className="solar-orbit orbit-two"><i className="solar-planet venus" /></span>
+        <span className="solar-orbit orbit-three"><i className="solar-planet earth" /></span>
+        <span className="solar-orbit orbit-four"><i className="solar-planet mars" /></span>
+        <span className="solar-system-label"><Orbit size={13} /> ENTER THE SOLAR SYSTEM <ArrowUpRight size={14} /></span>
+      </button>
+      <div className="galaxy-entry-caption"><span>THE MILKY WAY</span><strong>One galaxy. Countless discoveries.</strong><small>Click the solar system to explore all eight planets in 3D.</small></div>
+      <div className="galaxy-entry-foot"><span><i /> DYNAMIC GALAXY VIEW</span><span>LOW-POWER MOTION</span><span>3D PLANETARIUM OPENS ON DEMAND</span></div>
     </div>
   );
 }
-
 function MissionCard({ setView, progress }) {
   const missionDate = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date()).toUpperCase();
   return (
@@ -230,7 +247,7 @@ function Dashboard({ setView, progress, searchQuery, learnerName }) {
   return (
     <motion.div className="page-content" initial={{ opacity: 0, y: 18, scale: .985, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, scale: .99, filter: "blur(6px)" }} transition={{ duration: .48, ease: [.22, 1, .36, 1] }}>
       <section className="welcome-hero">
-        <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> WELCOME TO YOUR LEARNING UNIVERSE</div><h1>Welcome back,<br /><span>{learnerName}.</span></h1><p>Six worlds. Infinite curiosity. Your next discovery starts here.</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
+        <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> WELCOME TO YOUR LEARNING UNIVERSE</div><h1>Welcome back,<br /><span>{learnerName}.</span></h1><p>A universe of questions. Infinite curiosity. Your next discovery starts here.</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
         <div className="hero-planet-wrap"><div className="hero-planet-ring ring-a" /><div className="hero-planet-ring ring-b" /><div className="hero-planet"><div className="hero-planet-land land-a" /><div className="hero-planet-land land-b" /><div className="hero-planet-cloud cloud-one" /><div className="hero-planet-cloud cloud-two" /><div className="hero-planet-atmosphere" /><div className="hero-planet-light" /></div><motion.div className="hero-satellite satellite-one" animate={{ rotate: [0, 360] }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }}><i /></motion.div><motion.div className="hero-moon" animate={{ y: [0, -7, 0], rotate: [0, 12, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} /><motion.div className="hero-floating-card" animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }}><span><Flame size={15} fill="currentColor" /></span><div><strong>{progress.streak} days</strong><small>STREAK ON FIRE</small></div></motion.div><motion.div className="hero-floating-xp" animate={{ y: [0, 7, 0] }} transition={{ duration: 5, repeat: Infinity }}><Zap size={15} /><strong>+120 XP</strong></motion.div></div>
         
       </section>
@@ -240,7 +257,7 @@ function Dashboard({ setView, progress, searchQuery, learnerName }) {
         <StatCard icon={BookOpen} label="LESSONS COMPLETED" value={String(progress.lessonsCompleted)} detail="Lessons in your journey" color="blue" />
       </section>
       <section className="dashboard-main-grid">
-        <div className="universe-column"><div className="section-title-row"><div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div><button className="section-link" onClick={() => setView("learning")}>All worlds <ArrowUpRight size={14} /></button></div><WorldMap setView={setView} /><div className="world-legend"><span><i className="legend-available" /> Available to explore</span><span><i className="legend-progress" /> Learning in progress</span><span>✦ New worlds coming soon</span></div></div>
+        <div className="universe-column"><div className="section-title-row"><div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div><button className="section-link" onClick={() => setView("learning")}>All worlds <ArrowUpRight size={14} /></button></div><WorldMap setView={setView} /></div>
         <div className="dashboard-side"><MissionCard setView={setView} progress={progress} /><div className="weekly-focus glass-card"><div className="section-title-row compact"><div><span className="eyebrow">YOUR ACTIVITY</span><h3>Weekly focus</h3></div><span className="mini-badge">THIS WEEK</span></div><div className="weekly-chart">{[{d:"M",h:35},{d:"T",h:58},{d:"W",h:43},{d:"T",h:80},{d:"F",h:62},{d:"S",h:94},{d:"S",h:26}].map((day, i) => <div className="weekly-day" key={i}><div className="weekly-track"><motion.span className={i === 5 ? "weekly-fill today" : "weekly-fill"} initial={{ height: 0 }} animate={{ height: day.h + "%" }} transition={{ delay: .2 + i * .07, duration: .6 }} /></div><small>{day.d}</small></div>)}</div><div className="weekly-foot"><span><b>4.5 hrs</b> this week</span><span className="positive">+18% <ArrowUpRight size={12} /></span></div></div></div>
       </section>
       <section className="continue-section"><div className="section-title-row"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><button className="section-link" onClick={() => setView("learning")}>View all lessons <ArrowRight size={14} /></button></div><div className="continue-list">{filtered.length ? filtered.slice(0, 3).map((lesson) => <ContinueCard key={lesson.id} lesson={lesson} setView={setView} />) : <div className="empty-search glass-card"><Search size={18} /><span>No lessons found for "{searchQuery}"</span></div>}</div></section>
