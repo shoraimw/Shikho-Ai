@@ -224,51 +224,24 @@ function ContinueCard({ lesson, setView }) {
 }
 
 function Dashboard({ setView, progress, searchQuery, learnerName }) {
-  const [showStats, setShowStats] = useState(false);
   const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
   return (
     <motion.div className="page-content" initial={{ opacity: 0, y: 18, scale: .985, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, scale: .99, filter: "blur(6px)" }} transition={{ duration: .48, ease: [.22, 1, .36, 1] }}>
       <section className="welcome-hero">
         <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> WELCOME TO YOUR LEARNING UNIVERSE</div><h1>Welcome back,<br /><span>{learnerName}.</span></h1><p>Six worlds. Infinite curiosity. Your next discovery starts here.</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
         <div className="hero-planet-wrap"><div className="hero-planet-ring ring-a" /><div className="hero-planet-ring ring-b" /><div className="hero-planet"><div className="hero-planet-land land-a" /><div className="hero-planet-land land-b" /><div className="hero-planet-cloud cloud-one" /><div className="hero-planet-cloud cloud-two" /><div className="hero-planet-atmosphere" /><div className="hero-planet-light" /></div><motion.div className="hero-satellite satellite-one" animate={{ rotate: [0, 360] }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }}><i /></motion.div><motion.div className="hero-moon" animate={{ y: [0, -7, 0], rotate: [0, 12, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} /><motion.div className="hero-floating-card" animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }}><span><Flame size={15} fill="currentColor" /></span><div><strong>{progress.streak} days</strong><small>STREAK ON FIRE</small></div></motion.div><motion.div className="hero-floating-xp" animate={{ y: [0, 7, 0] }} transition={{ duration: 5, repeat: Infinity }}><Zap size={15} /><strong>+120 XP</strong></motion.div></div>
-        <div className="hero-level"><div className="hero-level-top"><div><small>YOUR CURRENT RANK</small><strong>Curious Mind <span>LV. 04</span></strong></div><ProgressRing value={68} size={54} /></div><div className="hero-level-bar"><span style={{ width: "68%" }} /></div><div className="hero-level-foot"><span>{progress.xp.toLocaleString()} XP earned</span><span>Next: 1,800 XP</span></div></div>
+        
       </section>
-      <section className="stats-disclosure">
-        <button
-          className="stats-toggle"
-          type="button"
-          aria-expanded={showStats}
-          aria-controls="dashboard-stats-panel"
-          onClick={() => setShowStats((visible) => !visible)}
-        >
-          <span>{showStats ? "Hide Stats" : "View Stats"}</span>
-          <ChevronDown size={17} className={showStats ? "stats-toggle-icon is-open" : "stats-toggle-icon"} />
-        </button>
-        <AnimatePresence initial={false}>
-          {showStats && (
-            <motion.div
-              id="dashboard-stats-panel"
-              className="stats-grid"
-              initial={{ opacity: 0, height: 0, y: -8 }}
-              animate={{ opacity: 1, height: "auto", y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: "easeInOut" }}
-              style={{ overflow: "hidden" }}
-            >
-              <StatCard icon={Zap} label="TOTAL EXPERIENCE" value={progress.xp.toLocaleString()} detail="+120 this week" color="purple" delay={.05} />
-              <StatCard icon={Target} label="SKILLS MASTERED" value={progress.mastered + " / 20"} detail="Keep your momentum" color="blue" delay={.1} />
-              <StatCard icon={Trophy} label="QUESTS COMPLETE" value={String(progress.completedQuests).padStart(2, "0")} detail="New quests waiting" color="gold" delay={.15} />
-              <StatCard icon={Clock3} label="LEARNING TIME" value={(progress.focusMinutes / 60).toFixed(1) + " hrs"} detail="Focused learning" color="pink" delay={.2} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <section className="dashboard-quick-stats" aria-label="Your learning progress">
+        <StatCard icon={Zap} label="EXPERIENCE" value={progress.xp.toLocaleString() + " XP"} detail="Keep earning as you learn" color="purple" />
+        <StatCard icon={Flame} label="LEARNING STREAK" value={progress.streak + " days"} detail="Your daily learning habit" color="gold" />
+        <StatCard icon={BookOpen} label="LESSONS COMPLETED" value={String(progress.lessonsCompleted)} detail="Lessons in your journey" color="blue" />
       </section>
       <section className="dashboard-main-grid">
         <div className="universe-column"><div className="section-title-row"><div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div><button className="section-link" onClick={() => setView("learning")}>All worlds <ArrowUpRight size={14} /></button></div><WorldMap setView={setView} /><div className="world-legend"><span><i className="legend-available" /> Available to explore</span><span><i className="legend-progress" /> Learning in progress</span><span>✦ New worlds coming soon</span></div></div>
         <div className="dashboard-side"><MissionCard setView={setView} progress={progress} /><div className="weekly-focus glass-card"><div className="section-title-row compact"><div><span className="eyebrow">YOUR ACTIVITY</span><h3>Weekly focus</h3></div><span className="mini-badge">THIS WEEK</span></div><div className="weekly-chart">{[{d:"M",h:35},{d:"T",h:58},{d:"W",h:43},{d:"T",h:80},{d:"F",h:62},{d:"S",h:94},{d:"S",h:26}].map((day, i) => <div className="weekly-day" key={i}><div className="weekly-track"><motion.span className={i === 5 ? "weekly-fill today" : "weekly-fill"} initial={{ height: 0 }} animate={{ height: day.h + "%" }} transition={{ delay: .2 + i * .07, duration: .6 }} /></div><small>{day.d}</small></div>)}</div><div className="weekly-foot"><span><b>4.5 hrs</b> this week</span><span className="positive">+18% <ArrowUpRight size={12} /></span></div></div></div>
       </section>
       <section className="continue-section"><div className="section-title-row"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><button className="section-link" onClick={() => setView("learning")}>View all lessons <ArrowRight size={14} /></button></div><div className="continue-list">{filtered.length ? filtered.slice(0, 3).map((lesson) => <ContinueCard key={lesson.id} lesson={lesson} setView={setView} />) : <div className="empty-search glass-card"><Search size={18} /><span>No lessons found for "{searchQuery}"</span></div>}</div></section>
-      <section className="bottom-promo"><div className="promo-icon"><Sparkles size={22} /></div><div><span className="eyebrow">A LITTLE HELP GOES A LONG WAY</span><strong>Stuck on a concept? Alo is one question away.</strong><small>Get a simple explanation, a hint, or a quick practice question.</small></div><button className="button-secondary" onClick={() => setView("mentor")}>Talk to Alo <ArrowUpRight size={15} /></button></section>
     </motion.div>
   );
 }
