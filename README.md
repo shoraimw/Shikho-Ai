@@ -24,7 +24,6 @@ This repository contains a **frontend prototype** built with React and Vite.
 - **Expanded Memory Garden:** 12 active-recall cards across six subject areas, with persistent mastery tracking.
 - **Quiz Galaxy:** timed subject-based challenges in Physics, Biology, Mathematics, and Digital Skills; three difficulty levels; hints; 50:50 power-up; combo streaks; instant explanations; answer review; weak-topic recommendations; and local best-score tracking.
 - **Demo league:** sample leaderboard entries are explicitly labelled as local prototype data, not live player rankings.
-- **Memory Garden:** flip-style flashcards, active-recall prompts, and deck progress.
 - **Focus Mode:** 15-, 25-, and 45-minute focus sessions with pause, reset, and completion rewards.
 - **Progress Observatory:** XP, learning streak, skill indicators based on completed activities, achievements, and next-step suggestions.
 - **Persistent game progress:** planet discoveries, Biology cell exploration, Chemistry and English lesson completion, and mastered flashcards are saved together in the browser. One-time learning rewards cannot be repeatedly collected; quiz and maths challenge rewards are limited to one claim per mode each day.
