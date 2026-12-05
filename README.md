@@ -16,7 +16,7 @@ This repository contains a **frontend prototype** built with React and Vite.
 ### Implemented experiences
 
 - **Cinematic learning universe:** layered starfields, animated auroras, shooting stars, glowing portals, and depth-based hover/route transitions.
-- **Three.js Planetarium:** real-time WebGL planets (Mercury, Earth, Jupiter, Saturn), procedural surface textures, Saturn's rings, orbital paths, click-to-inspect planet profiles, speed controls, pause/resume, and discovery XP.
+- **Three.js Planetarium:** real-time WebGL models of all eight planets, procedural surface textures, Saturn's rings, orbital paths, click-to-inspect planet profiles, speed controls, pause/resume, and discovery XP.
 - **Science Lab:** adjustable force and mass controls with a live Newton's second-law calculation and animated object movement.
 - **Biology Cell Lab:** an interactive animal-cell model with selectable organelles, explanations, analogies, and exploration rewards.
 - **Math Arena:** multi-question practice with answer validation, worked explanations, and a score summary.
@@ -25,7 +25,9 @@ This repository contains a **frontend prototype** built with React and Vite.
 - **Demo league:** sample leaderboard entries are explicitly labelled as local prototype data, not live player rankings.
 - **Memory Garden:** flip-style flashcards, active-recall prompts, and deck progress.
 - **Focus Mode:** 15-, 25-, and 45-minute focus sessions with pause, reset, and completion rewards.
-- **Progress Observatory:** XP, learning streak, skill indicators, achievements, and next-step suggestions.
+- **Progress Observatory:** XP, learning streak, skill indicators based on completed activities, achievements, and next-step suggestions.
+- **Persistent game progress:** planet discoveries, Biology cell exploration, Chemistry and English lesson completion, and mastered flashcards are saved together in the browser. One-time learning rewards cannot be repeatedly collected; quiz and maths challenge rewards are limited to one claim per mode each day.
+- **Progress-driven dashboard:** recommended missions, subject progress, learning-path completion, and activity summaries update from the learner's saved progress. Focus time records the actual completed session length.
 - **Personal onboarding:** learner display name and level selection.
 - **Local persistence:** demo XP, streak, and activity values are stored in the browser using localStorage.
 - **Responsive layout:** desktop, tablet, and mobile navigation and layouts.
@@ -36,7 +38,7 @@ This is not yet a production learning service:
 - Alo uses local example responses; no live AI model or external AI API is connected.
 - Progress, achievements, and learning records are demo data stored locally in the browser, not synced to a server.
 - There is no user authentication, shared database, teacher dashboard, or cloud progress sync yet.
-- Learning content is a small demonstration set and needs curriculum review before educational release.
+- Learning content is a small demonstration set and needs curriculum review before educational release. The progress and rewards system is a local prototype mechanism, not a secure anti-cheat or server-verified record.
 
 ## Run locally
 
