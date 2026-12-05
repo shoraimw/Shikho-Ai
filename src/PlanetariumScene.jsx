@@ -518,32 +518,43 @@ export default function PlanetariumScene({
           const point = group.position.clone().project(camera);
           return { id: planet.id, x: (point.x * 0.5 + 0.5) * width, y: (-point.y * 0.5 + 0.5) * height };
         });
-        const placed = projected.map((point, index) => {
-          const button = portalButtons.get(point.id);
-          const w = button.offsetWidth || 104;
-          const h = button.offsetHeight || 30;
-          const angle = -Math.PI / 2 + index * (Math.PI * 2 / projected.length);
-          return { ...point, button, w, h, x: point.x + Math.cos(angle) * 58, y: point.y + Math.sin(angle) * 48 };
-        });
-        for (let pass = 0; pass < 12; pass += 1) {
-          for (let i = 0; i < placed.length; i += 1) {
-            for (let j = i + 1; j < placed.length; j += 1) {
-              const a = placed[i], b = placed[j];
-              const dx = b.x - a.x, dy = b.y - a.y;
-              const minX = (a.w + b.w) / 2 + 7, minY = (a.h + b.h) / 2 + 6;
-              if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
-                const pushX = (minX - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1);
-                const pushY = (minY - Math.abs(dy)) / 2 * (dy < 0 ? -1 : 1);
-                if (Math.abs(dx / minX) < Math.abs(dy / minY)) { a.x -= pushX; b.x += pushX; }
-                else { a.y -= pushY; b.y += pushY; }
-              }
-            }
+        const placed = [];
+        const candidates = [{ x: 0, y: -54 }];
+        [42, 76, 110, 144, 178, 212].forEach((radius, ring) => {
+          for (let i = 0; i < 20; i += 1) {
+            const angle = (i / 20) * Math.PI * 2 + ring * 0.23;
+            candidates.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
           }
-        }
+        });
+        projected.forEach((point) => {
+          const button = portalButtons.get(point.id);
+          const w = button.offsetWidth || 100;
+          const h = button.offsetHeight || 30;
+          let best = null;
+          let bestScore = Infinity;
+          candidates.forEach((offset) => {
+            const x = point.x + offset.x;
+            const y = point.y + offset.y;
+            const overflow = Math.max(0, w / 2 + 5 - x) +
+              Math.max(0, x + w / 2 - (width - 5)) +
+              Math.max(0, h / 2 + 5 - y) +
+              Math.max(0, y + h / 2 - (height - 5));
+            if (overflow > 0) return;
+            const collision = placed.reduce((sum, other) => {
+              const overlapX = Math.max(0, (w + other.w) / 2 + 9 - Math.abs(x - other.x));
+              const overlapY = Math.max(0, (h + other.h) / 2 + 8 - Math.abs(y - other.y));
+              return sum + overlapX * overlapY;
+            }, 0);
+            const score = collision * 100000 + Math.hypot(offset.x, offset.y);
+            if (score < bestScore) { bestScore = score; best = { x, y }; }
+          });
+          if (!best) {
+            const index = placed.length;
+            best = { x: width * (index % 2 ? 0.75 : 0.25), y: 22 + Math.floor(index / 2) * 38 };
+          }
+          placed.push({ id: point.id, button, w, h, ...best });
+        });
         placed.forEach((item) => {
-          const pad = 5;
-          item.x = Math.max(item.w / 2 + pad, Math.min(width - item.w / 2 - pad, item.x));
-          item.y = Math.max(item.h / 2 + pad, Math.min(height - item.h / 2 - pad, item.y));
           item.button.style.transform = "translate(" + (item.x - item.w / 2) + "px," + (item.y - item.h / 2) + "px)";
           item.button.classList.toggle("is-selected", selectedRef.current === item.id);
         });
