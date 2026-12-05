@@ -7225,3 +7225,89 @@ button:focus-visible,input:focus-visible,select:focus-visible {
     min-height: 70px;
   }
 }
+
+
+/* Lightweight solar-system explorer */
+.planetarium-intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.planetarium-back {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid rgba(163, 175, 232, .16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .035);
+  color: #c3c9e4;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.planet-selector {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.planet-selector button {
+  min-height: 42px;
+  padding: 7px 5px;
+  border-color: color-mix(in srgb, var(--planet-color), transparent 72%);
+  color: #aeb9d4;
+  white-space: nowrap;
+}
+
+.planet-selector button.active {
+  border-color: var(--planet-color);
+  background: color-mix(in srgb, var(--planet-color), transparent 88%);
+  color: #f0f3ff;
+}
+
+.planet-selector button > span {
+  background: var(--planet-color);
+  box-shadow: 0 0 9px var(--planet-color);
+}
+
+@media (max-width: 1000px) {
+  .planet-selector {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .planetarium-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .planetarium-intro-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .planet-selector {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .planet-selector button {
+    white-space: normal;
+  }
+
+  .planetarium-stage {
+    height: 290px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet-detail-orb {
+    animation: none;
+  }
+}
