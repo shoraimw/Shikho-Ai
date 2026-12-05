@@ -246,11 +246,17 @@ export default function PlanetariumScene({
     camera.position.set(0, compact ? 0.2 : 9.4, compact ? 4.8 : 13.4);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power"
-    });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power"
+      });
+    } catch {
+      mount.classList.add("webgl-unavailable");
+      return () => mount.classList.remove("webgl-unavailable");
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 0);
@@ -383,30 +389,33 @@ export default function PlanetariumScene({
     renderer.domElement.addEventListener("pointermove", handlePointerMove);
 
     const clock = new THREE.Clock();
+    let simulationTime = 0;
     let frameId = 0;
     function animate() {
       const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
       if (!pausedRef.current) {
+        simulationTime += delta;
         if (compactPlanet) {
           compactPlanet.rotation.y += delta * 0.22;
           if (compactMoon) {
-            compactMoon.position.set(Math.cos(elapsed * 0.62) * 1.72, Math.sin(elapsed * 0.62) * 0.24, Math.sin(elapsed * 0.62) * 0.72);
+            compactMoon.position.set(Math.cos(simulationTime * 0.62) * 1.72, Math.sin(simulationTime * 0.62) * 0.24, Math.sin(simulationTime * 0.62) * 0.72);
           }
         }
         planetNodes.forEach(({ planet, group, mesh }) => {
-          const angle = planet.phase + elapsed * planet.speed * speedRef.current;
+          const angle = planet.phase + simulationTime * planet.speed * speedRef.current;
           group.position.set(
             Math.cos(angle) * planet.orbit,
             Math.sin(angle * 0.55) * 0.12,
             Math.sin(angle) * planet.orbit
           );
           mesh.rotation.y += delta * (planet.id === "jupiter" ? 0.24 : 0.38);
-          const active = selectedRef.current === planet.id;
-          mesh.material.emissive.set(active ? 0x253f78 : 0x000000);
-          mesh.material.emissiveIntensity = active ? 0.36 : 0.06;
         });
       }
+      planetNodes.forEach(({ planet, mesh }) => {
+        const active = selectedRef.current === planet.id;
+        mesh.material.emissive.set(active ? 0x253f78 : 0x000000);
+        mesh.material.emissiveIntensity = active ? 0.36 : 0.06;
+      });
       renderer.render(scene, camera);
       frameId = window.requestAnimationFrame(animate);
     }
