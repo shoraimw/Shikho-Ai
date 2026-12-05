@@ -666,3 +666,22 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   .main-content .bottom-promo>div strong{font-size:13px}
   .main-content .bottom-promo>div small{font-size:10px}
 }
+
+
+/* Collapsible dashboard statistics */
+.stats-disclosure{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.stats-toggle{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 17px;border:1px solid rgba(174,157,255,.34);border-radius:11px;background:linear-gradient(110deg,rgba(145,119,235,.2),rgba(83,160,190,.13));color:#e4eaff;font-size:13px;font-weight:700;letter-spacing:.15px;box-shadow:0 7px 20px rgba(0,0,0,.14);transition:background .2s,border-color .2s,transform .2s}
+.stats-toggle:hover{background:linear-gradient(110deg,rgba(145,119,235,.3),rgba(83,160,190,.2));border-color:rgba(190,175,255,.58);transform:translateY(-1px)}
+.stats-toggle:focus-visible{outline:2px solid #c3b3ff;outline-offset:3px}
+.stats-toggle-icon{color:#c8bcff;transition:transform .25s ease}
+.stats-toggle-icon.is-open{transform:rotate(180deg)}
+.stats-disclosure .stats-grid{width:100%}
+.stats-disclosure .stat-card small{font-size:10px;letter-spacing:.75px;color:#b7c4e3}
+.stats-disclosure .stat-card strong{font-size:22px;color:#f2f5ff}
+.stats-disclosure .stat-card span{font-size:12px;line-height:1.45;color:#c0cbe4;white-space:normal}
+@media(max-width:620px){
+  .stats-toggle{min-height:40px;padding:0 14px;font-size:12px}
+  .stats-disclosure .stat-card small{font-size:9px}
+  .stats-disclosure .stat-card strong{font-size:20px}
+  .stats-disclosure .stat-card span{font-size:11px}
+}
