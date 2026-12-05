@@ -84,7 +84,7 @@ function ProgressRing({ value = 68, size = 58 }) {
   );
 }
 
-function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress }) {
+function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress, learnerName, learnerLevel }) {
   return (
     <>
       <AnimatePresence>
@@ -116,7 +116,7 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress }) {
         </div>
         <div className="sidebar-profile">
           <div className="profile-avatar">E</div>
-          <div className="profile-details"><strong>Explorer</strong><small>Level 04 · Curious Mind</small></div>
+          <div className="profile-details"><strong>{learnerName}</strong><small>{learnerLevel} · Curious Mind</small></div>
           <button className="icon-button profile-settings" aria-label="Settings" onClick={() => { setView("progress"); setMobileOpen(false); }}><Settings2 size={16} /></button>
         </div>
       </aside>
@@ -124,7 +124,7 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress }) {
   );
 }
 
-function Topbar({ view, setView, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen }) {
+function Topbar({ view, setView, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen, learnerName }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
@@ -138,7 +138,7 @@ function Topbar({ view, setView, progress, searchQuery, setSearchQuery, mobileOp
           <button className={"icon-button notification-button" + (notificationsOpen ? " selected" : "")} onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Notifications"><span className="notification-dot" /><Activity size={17} /></button>
           <AnimatePresence>{notificationsOpen && <motion.div className="notification-popover" initial={{ opacity: 0, y: 8, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}><strong>You're on a roll! ✨</strong><p>Your daily science quest is ready. Complete it to earn 120 XP.</p><button onClick={() => { setView("quests"); setNotificationsOpen(false); }}>Open today's quest <ArrowRight size={13} /></button></motion.div>}</AnimatePresence>
         </div>
-        <button className="top-profile" onClick={() => setView("progress")}><span className="profile-avatar">E</span><span>Explorer</span><ChevronDown size={13} /></button>
+        <button className="top-profile" onClick={() => setView("progress")}><span className="profile-avatar">E</span><span>{learnerName}</span><ChevronDown size={13} /></button>
       </div>
     </header>
   );
@@ -203,12 +203,12 @@ function ContinueCard({ lesson, setView }) {
   );
 }
 
-function Dashboard({ setView, progress, searchQuery }) {
+function Dashboard({ setView, progress, searchQuery, learnerName }) {
   const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
   return (
     <motion.div className="page-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <section className="welcome-hero">
-        <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> YOUR PERSONAL LEARNING SPACE</div><h1>Good to see you,<br /><span>Explorer.</span></h1><p>Ready to turn today's curiosity into tomorrow's superpower?</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
+        <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> YOUR PERSONAL LEARNING SPACE</div><h1>Good to see you,<br /><span>{learnerName}.</span></h1><p>Ready to turn today's curiosity into tomorrow's superpower?</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
         <div className="hero-planet-wrap"><div className="hero-planet-ring ring-a" /><div className="hero-planet-ring ring-b" /><div className="hero-planet"><div className="hero-planet-land land-a" /><div className="hero-planet-land land-b" /><div className="hero-planet-light" /></div><motion.div className="hero-floating-card" animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }}><span><Flame size={15} fill="currentColor" /></span><div><strong>{progress.streak} days</strong><small>STREAK ON FIRE</small></div></motion.div><motion.div className="hero-floating-xp" animate={{ y: [0, 7, 0] }} transition={{ duration: 5, repeat: Infinity }}><Zap size={15} /><strong>+120 XP</strong></motion.div></div>
         <div className="hero-level"><div className="hero-level-top"><div><small>YOUR CURRENT RANK</small><strong>Curious Mind <span>LV. 04</span></strong></div><ProgressRing value={68} size={54} /></div><div className="hero-level-bar"><span style={{ width: "68%" }} /></div><div className="hero-level-foot"><span>{progress.xp.toLocaleString()} XP earned</span><span>Next: 1,800 XP</span></div></div>
       </section>
@@ -228,10 +228,10 @@ function Dashboard({ setView, progress, searchQuery }) {
   );
 }
 
-function LearningPath({ setView, searchQuery }) {
+function LearningPath({ setView, searchQuery, learnerLevel }) {
   const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
   return <motion.div className="page-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-    <PageIntro eyebrow="YOUR PERSONAL ROADMAP" title="A path built around curiosity." description="Small lessons, hands-on practice, and clear milestones. Progress at your own pace." action={<span className="path-level"><GraduationCap size={16} /> CLASS 9–10 · FOUNDATION</span>} />
+    <PageIntro eyebrow="YOUR PERSONAL ROADMAP" title="A path built around curiosity." description="Small lessons, hands-on practice, and clear milestones. Progress at your own pace." action={<span className="path-level"><GraduationCap size={16} /> {learnerLevel.toUpperCase()} · FOUNDATION</span>} />
     <div className="path-overview glass-card"><div className="path-overview-icon"><BookOpen size={21} /></div><div><span className="eyebrow">YOUR LEARNING PATH</span><strong>Foundations of Science & Mathematics</strong><small>3 subjects · 12 modules · 36 short lessons</small></div><div className="path-overview-progress"><ProgressRing value={56} size={58} /><small>Overall progress</small></div></div>
     <div className="subject-grid">{filtered.map((lesson, index) => <motion.button className={"subject-card glass-card " + lesson.color} key={lesson.id} onClick={() => setView(lesson.zone)} whileHover={{ y: -5 }} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .08 }}><div className="subject-card-top"><span className="subject-icon">{lesson.icon}</span><span className="subject-level">{lesson.level}</span></div><span className="eyebrow">{lesson.subject.toUpperCase()}</span><h3>{lesson.title}</h3><p>{lesson.chapter}. Learn with guided examples and interactive practice.</p><div className="subject-card-progress"><div><span>YOUR PROGRESS</span><b>{lesson.progress}%</b></div><i><em style={{ width: lesson.progress + "%" }} /></i></div><div className="subject-card-foot"><span><Clock3 size={13} /> {lesson.duration}</span><span>{lesson.progress ? "Continue lesson" : "Start lesson"} <ArrowUpRight size={14} /></span></div></motion.button>)}</div>
     <div className="path-milestones glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR NEXT MILESTONES</span><h2>Every step unlocks a new skill.</h2></div><span className="mini-badge">3 OF 6 COMPLETE</span></div><div className="milestone-track">{["Explore", "Understand", "Practice", "Apply", "Master", "Teach"].map((step, i) => <div className={"milestone " + (i < 3 ? "done" : i === 3 ? "current" : "")} key={step}><span>{i < 3 ? <Check size={13} /> : i + 1}</span><small>{step}</small></div>)}</div></div>
@@ -440,8 +440,8 @@ function App() {
   }
   const zone = destinations.find((item) => item.id === view);
   const page = useMemo(() => {
-    if (view === "dashboard") return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
-    if (view === "learning") return <LearningPath setView={setView} searchQuery={searchQuery} />;
+    if (view === "dashboard") return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
+    if (view === "learning") return <LearningPath setView={setView} searchQuery={searchQuery} learnerLevel={learnerLevel} />;
     if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={setView} /><ChallengeZone addXp={addXp} progress={progress} /></>;
     if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={setView} /><Flashcards addXp={addXp} /></>;
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={setView} /><MentorRoom /></>;
@@ -451,7 +451,7 @@ function App() {
     if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
     return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
   }, [view, progress, searchQuery]);
-  return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
+  return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} learnerName={learnerName} learnerLevel={learnerLevel} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} learnerName={learnerName} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
     <AnimatePresence>{onboarding && <Onboarding onFinish={finishOnboarding} />}</AnimatePresence><AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><CheckCircle2 size={16} /> {toast}</motion.div>}</AnimatePresence>
   </div>;
 }
