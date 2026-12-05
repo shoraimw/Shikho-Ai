@@ -57,3 +57,18 @@ The intended build plan, subject to the Aethermind competition schedule, is to i
 ## License
 
 This project is released under the MIT License. See [LICENSE](./LICENSE).
+
+## Publish the public prototype
+
+The repository includes a GitHub Pages deployment workflow at `.github/workflows/deploy-pages.yml`.
+
+Before the first deployment, the repository owner must enable Pages once:
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions** and save.
+3. Open **Actions → Deploy ShikhoAI to GitHub Pages** and rerun the workflow (or push a new commit).
+
+After a successful deployment, the expected public URL is:
+
+`https://shoraimw.github.io/Shikho-Ai/`
+
+The URL is not live until the Pages workflow completes successfully.
