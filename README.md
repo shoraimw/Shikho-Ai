@@ -28,17 +28,11 @@ The interface demonstrates:
 
 Requirements: Node.js 18 or newer and npm.
 
-\`\`\`bash
-npm install
-npm run dev
-\`\`\`
+1. Run `npm install`.
+2. Run `npm run dev`.
+3. Open the local URL printed by Vite.
 
-Create a production build:
-
-\`\`\`bash
-npm run build
-npm run preview
-\`\`\`
+To create a production build, run `npm run build`, then `npm run preview`.
 
 ## Technology
 
