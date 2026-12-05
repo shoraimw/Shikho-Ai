@@ -311,7 +311,7 @@ export default function PlanetariumScene({
     let height = mount.clientHeight || (compact ? 220 : 380);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(compact ? 42 : 43, width / height, 0.1, 100);
-    camera.position.set(0, compact ? 0.2 : 10.5, compact ? 4.8 : 18);
+    camera.position.set(0, compact ? 0.2 : 9.6, compact ? 4.8 : 16.8);
     camera.lookAt(0, 0, 0);
 
     let renderer;
@@ -380,7 +380,7 @@ export default function PlanetariumScene({
       scene.add(compactMoon);
     } else {
       const sun = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 24, 24),
+        new THREE.SphereGeometry(0.72, 24, 24),
         new THREE.MeshBasicMaterial({ color: 0xffc16f })
       );
       scene.add(sun);
@@ -397,7 +397,7 @@ export default function PlanetariumScene({
       scene.add(sunLight);
 
       PLANETS.forEach((planet) => {
-        addOrbit(scene, planet.orbit);
+        addOrbit(scene, planet.orbit * 1.08);
         const group = new THREE.Group();
         const material = new THREE.MeshStandardMaterial({
           map: makePlanetTexture(planet.texture),
@@ -408,14 +408,14 @@ export default function PlanetariumScene({
           emissiveIntensity: 0.08
         });
         const mesh = new THREE.Mesh(
-          new THREE.SphereGeometry(planet.radius, 28, 28),
+          new THREE.SphereGeometry(planet.radius * 1.25, 28, 28),
           material
         );
         mesh.userData.planetId = planet.id;
         group.add(mesh);
         if (planet.id === "saturn") {
           const ring = new THREE.Mesh(
-            new THREE.RingGeometry(planet.radius * 1.25, planet.radius * 1.9, 48),
+            new THREE.RingGeometry(planet.radius * 1.55, planet.radius * 2.35, 48),
             new THREE.MeshStandardMaterial({
               color: 0xcdb58f,
               side: THREE.DoubleSide,
@@ -472,9 +472,9 @@ export default function PlanetariumScene({
         planetNodes.forEach(({ planet, group, mesh }) => {
           const angle = planet.phase + simulationTime * planet.speed * speedRef.current;
           group.position.set(
-            Math.cos(angle) * planet.orbit,
+            Math.cos(angle) * planet.orbit * 1.08,
             Math.sin(angle * 0.55) * 0.12,
-            Math.sin(angle) * planet.orbit
+            Math.sin(angle) * planet.orbit * 1.08
           );
           mesh.rotation.y += delta * (planet.id === "jupiter" ? 0.24 : 0.38);
         });
