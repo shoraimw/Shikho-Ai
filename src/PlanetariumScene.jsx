@@ -290,18 +290,21 @@ export default function PlanetariumScene({
   selectedPlanet = "earth",
   onSelect = () => {},
   speed = 1,
-  paused = false
+  paused = false,
+  onPortalSelect = () => {}
 }) {
   const mountRef = useRef(null);
   const selectedRef = useRef(selectedPlanet);
   const onSelectRef = useRef(onSelect);
   const speedRef = useRef(speed);
   const pausedRef = useRef(paused);
+  const onPortalSelectRef = useRef(onPortalSelect);
 
   useEffect(() => { selectedRef.current = selectedPlanet; }, [selectedPlanet]);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useEffect(() => { onPortalSelectRef.current = onPortalSelect; }, [onPortalSelect]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -434,6 +437,35 @@ export default function PlanetariumScene({
       });
     }
 
+    const portalLayer = document.createElement("div");
+    portalLayer.className = "planet-portal-layer";
+    portalLayer.setAttribute("aria-label", "Learning destinations attached to each planet");
+    const portalButtons = new Map();
+    const portalLabels = {
+      mercury: "Physics",
+      venus: "Chemistry",
+      earth: "Biology",
+      mars: "Quiz Galaxy",
+      jupiter: "Math Arena",
+      saturn: "Memory Garden",
+      uranus: "Alo Mentor",
+      neptune: "English"
+    };
+    if (!compact) {
+      Object.entries(portalLabels).forEach(([id, label], index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "planet-world-button";
+        button.textContent = label;
+        button.dataset.planet = id;
+        button.setAttribute("aria-label", "Open " + label + " learning world");
+        button.addEventListener("click", () => onPortalSelectRef.current?.(id));
+        portalLayer.appendChild(button);
+        portalButtons.set(id, button);
+      });
+      mount.appendChild(portalLayer);
+    }
+
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     function getHit(event) {
@@ -479,6 +511,54 @@ export default function PlanetariumScene({
           mesh.rotation.y += delta * (planet.id === "jupiter" ? 0.24 : 0.38);
         });
       }
+      if (!compact && portalButtons.size) {
+        const width = mount.clientWidth || 1;
+        const height = mount.clientHeight || 1;
+        const projected = planetNodes.map(({ planet, group }) => {
+          const point = group.position.clone().project(camera);
+          return { id: planet.id, x: (point.x * 0.5 + 0.5) * width, y: (-point.y * 0.5 + 0.5) * height };
+        });
+        const placed = [];
+        const candidates = [{ x: 0, y: -54 }];
+        [42, 76, 110, 144, 178, 212].forEach((radius, ring) => {
+          for (let i = 0; i < 20; i += 1) {
+            const angle = (i / 20) * Math.PI * 2 + ring * 0.23;
+            candidates.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
+          }
+        });
+        projected.forEach((point) => {
+          const button = portalButtons.get(point.id);
+          const w = button.offsetWidth || 100;
+          const h = button.offsetHeight || 30;
+          let best = null;
+          let bestScore = Infinity;
+          candidates.forEach((offset) => {
+            const x = point.x + offset.x;
+            const y = point.y + offset.y;
+            const overflow = Math.max(0, w / 2 + 5 - x) +
+              Math.max(0, x + w / 2 - (width - 5)) +
+              Math.max(0, h / 2 + 5 - y) +
+              Math.max(0, y + h / 2 - (height - 5));
+            if (overflow > 0) return;
+            const collision = placed.reduce((sum, other) => {
+              const overlapX = Math.max(0, (w + other.w) / 2 + 9 - Math.abs(x - other.x));
+              const overlapY = Math.max(0, (h + other.h) / 2 + 8 - Math.abs(y - other.y));
+              return sum + overlapX * overlapY;
+            }, 0);
+            const score = collision * 100000 + Math.hypot(offset.x, offset.y);
+            if (score < bestScore) { bestScore = score; best = { x, y }; }
+          });
+          if (!best) {
+            const index = placed.length;
+            best = { x: width * (index % 2 ? 0.75 : 0.25), y: 22 + Math.floor(index / 2) * 38 };
+          }
+          placed.push({ id: point.id, button, w, h, ...best });
+        });
+        placed.forEach((item) => {
+          item.button.style.transform = "translate(" + (item.x - item.w / 2) + "px," + (item.y - item.h / 2) + "px)";
+          item.button.classList.toggle("is-selected", selectedRef.current === item.id);
+        });
+      }
       planetNodes.forEach(({ planet, mesh }) => {
         const active = selectedRef.current === planet.id;
         mesh.material.emissive.set(active ? 0x253f78 : 0x000000);
@@ -508,6 +588,8 @@ export default function PlanetariumScene({
       window.removeEventListener("resize", resize);
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
+      portalButtons.forEach((button) => button.removeEventListener("click", () => {}));
+      if (portalLayer.parentNode === mount) mount.removeChild(portalLayer);
       window.cancelAnimationFrame(frameId);
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();

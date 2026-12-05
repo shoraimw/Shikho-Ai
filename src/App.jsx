@@ -17,7 +17,9 @@ const destinations = [
   { id: "challenge", title: "Quiz Galaxy", subtitle: "Timed challenges, power-ups and mastery", icon: Target, color: "orange", eyebrow: "QUIZ ARENA", xp: 120, status: "New challenge" },
   { id: "flashcards", title: "Memory Garden", subtitle: "Remember more, revise smarter", icon: Bookmark, color: "green", eyebrow: "SMART REVISION", xp: 40, status: "3 decks" },
   { id: "biology", title: "Biology Cell Lab", subtitle: "Explore the building blocks of life", icon: Microscope, color: "green", eyebrow: "BIOLOGY EXPLORER", xp: 70, status: "Interactive model" },
-  { id: "planetarium", title: "3D Planetarium", subtitle: "Explore worlds in an interactive solar system", icon: Orbit, color: "violet", eyebrow: "3D SPACE EXPLORER", xp: 100, status: "4 worlds to discover" }
+  { id: "chemistry", title: "Chemistry Lab", subtitle: "Explore atoms, bonds and reactions", icon: Atom, color: "orange", eyebrow: "CHEMISTRY EXPLORER", xp: 80, status: "4 topics to explore" },
+  { id: "english", title: "English Studio", subtitle: "Build confidence with words and language", icon: BookOpen, color: "cyan", eyebrow: "ENGLISH LEARNING SPACE", xp: 80, status: "4 skills to practise" },
+  { id: "planetarium", title: "3D Planetarium", subtitle: "Explore worlds in an interactive solar system", icon: Orbit, color: "violet", eyebrow: "3D SPACE EXPLORER", xp: 100, status: "8 worlds to discover" }
 ];
 
 const lessons = [
@@ -138,7 +140,7 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress, learnerNa
 
 function Topbar({ view, setView, onBack, canGoBack, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen, learnerName }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
+  const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", chemistry: "Chemistry lab", english: "English studio", biology: "Biology cell lab", planetarium: "3D Planetarium", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
     <header className="topbar">
       <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>
@@ -408,6 +410,85 @@ function MentorRoom() {
 }
 
 
+
+const subjectModules = {
+  chemistry: {
+    title: "Chemistry Lab",
+    eyebrow: "MATTER · MOLECULES · REACTIONS",
+    heading: "Understand what everything is made of.",
+    intro: "Explore the tiny building blocks of matter and see how they combine, change and react.",
+    color: "orange",
+    symbol: "⚗",
+    topics: [
+      { id: "atoms", title: "Atomic structure", level: "FOUNDATION", time: "8 min", description: "Learn how protons, neutrons and electrons are arranged inside an atom.", outcome: "Identify the three main subatomic particles and describe their charges.", tip: "Think of the nucleus as the compact centre, with electrons occupying the space around it." },
+      { id: "bonding", title: "Chemical bonding", level: "CORE CONCEPT", time: "10 min", description: "See why atoms share or transfer electrons to form chemical bonds.", outcome: "Distinguish ionic and covalent bonding using simple examples.", tip: "Track what happens to the outermost electrons. Are they shared or transferred?" },
+      { id: "acids", title: "Acids and bases", level: "EVERYDAY CHEMISTRY", time: "9 min", description: "Compare acids and bases and understand what the pH scale tells us.", outcome: "Classify common substances and interpret a basic pH scale.", tip: "A pH below 7 is acidic, 7 is neutral, and above 7 is alkaline." },
+      { id: "periodic", title: "Periodic table", level: "PATTERNS", time: "12 min", description: "Read element symbols and discover how the periodic table organises elements.", outcome: "Find an element by its symbol and identify its group and period.", tip: "Elements in the same group often share similar chemical properties." }
+    ]
+  },
+  english: {
+    title: "English Studio",
+    eyebrow: "WORDS · GRAMMAR · COMMUNICATION",
+    heading: "Make every word work for you.",
+    intro: "Strengthen your English through practical vocabulary, clear grammar, reading and writing activities.",
+    color: "cyan",
+    symbol: "Aa",
+    topics: [
+      { id: "vocabulary", title: "Vocabulary builder", level: "WORD POWER", time: "7 min", description: "Learn useful words through meaning, context and example sentences.", outcome: "Choose a word that fits the meaning and context of a sentence.", tip: "Learn a new word inside a sentence. Context makes it easier to remember." },
+      { id: "grammar", title: "Grammar essentials", level: "SENTENCE SKILLS", time: "10 min", description: "Practise parts of speech, tenses and sentence structure.", outcome: "Recognise the role of words and choose grammatically correct sentences.", tip: "Find the subject and main verb first. They form the core of most sentences." },
+      { id: "reading", title: "Reading comprehension", level: "READ & UNDERSTAND", time: "9 min", description: "Read short passages and identify their main ideas and supporting details.", outcome: "Separate the central idea from examples and supporting information.", tip: "Read the question first, then look for evidence in the passage." },
+      { id: "writing", title: "Writing practice", level: "EXPRESS CLEARLY", time: "12 min", description: "Organise ideas into clear paragraphs with suitable vocabulary and punctuation.", outcome: "Write a focused paragraph with a topic sentence and supporting details.", tip: "Give each paragraph one main purpose. Then support it with relevant details." }
+    ]
+  }
+};
+
+function SubjectLanding({ subject, addXp }) {
+  const config = subjectModules[subject];
+  const [activeId, setActiveId] = useState(config.topics[0].id);
+  const [completed, setCompleted] = useState([]);
+  const active = config.topics.find((topic) => topic.id === activeId) || config.topics[0];
+  function completeTopic() {
+    if (completed.includes(active.id)) return;
+    setCompleted((current) => [...current, active.id]);
+    addXp(10, subject);
+  }
+  return <div className={"zone-content subject-hub " + subject + "-hub"}>
+    <section className="subject-hub-hero glass-card">
+      <div className="subject-hub-copy">
+        <span className="eyebrow">{config.eyebrow}</span>
+        <h2>{config.heading}</h2>
+        <p>{config.intro}</p>
+        <div className="subject-hub-progress"><span>{completed.length} OF {config.topics.length} TOPICS COMPLETED</span><i><em style={{ width: (completed.length / config.topics.length * 100) + "%" }} /></i></div>
+      </div>
+      <div className={"subject-hub-art " + config.color}><span>{config.symbol}</span><i className="subject-orbit orbit-a" /><i className="subject-orbit orbit-b" /><b>EXPLORE · LEARN · APPLY</b></div>
+    </section>
+    <div className="subject-hub-grid">
+      <section className="subject-topic-panel glass-card">
+        <div className="section-title-row"><div><span className="eyebrow">YOUR LEARNING MODULES</span><h2>Choose a topic</h2></div><span className="mini-badge">{completed.length}/{config.topics.length} DONE</span></div>
+        <div className="subject-topic-list">
+          {config.topics.map((topic, index) => <button type="button" key={topic.id} className={"subject-topic-option" + (active.id === topic.id ? " active" : "") + (completed.includes(topic.id) ? " completed" : "")} onClick={() => setActiveId(topic.id)}>
+            <span className="subject-topic-number">{completed.includes(topic.id) ? <Check size={15} /> : String(index + 1).padStart(2, "0")}</span>
+            <span className="subject-topic-copy"><small>{topic.level}</small><strong>{topic.title}</strong><em>{topic.time} · Guided lesson</em></span>
+            <ChevronRight size={16} />
+          </button>)}
+        </div>
+      </section>
+      <aside className="subject-hub-side">
+        <motion.div className="subject-topic-detail glass-card" key={active.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <span className="eyebrow">FEATURED LEARNING PATH</span>
+          <div className={"subject-detail-symbol " + config.color}>{config.symbol}</div>
+          <span className="subject-detail-kicker">{active.level} · {active.time.toUpperCase()}</span>
+          <h3>{active.title}</h3>
+          <p>{active.description}</p>
+          <div className="subject-outcome"><span><Target size={14} /> WHAT YOU'LL LEARN</span><strong>{active.outcome}</strong></div>
+          <button className="button-primary subject-complete-button" onClick={completeTopic} disabled={completed.includes(active.id)}>{completed.includes(active.id) ? <><Check size={15} /> Topic completed</> : <>Mark topic complete <Zap size={14} /> +10 XP</>}</button>
+        </motion.div>
+        <div className="subject-alo-tip glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15} /></span><div><strong>Alo's study tip</strong><small>YOUR LEARNING COMPANION</small></div><i /></div><p>{active.tip}</p></div>
+      </aside>
+    </div>
+  </div>;
+}
+
 function Planetarium({ addXp, setView }) {
   const [selectedId, setSelectedId] = useState("earth");
   const [visited, setVisited] = useState(["earth"]);
@@ -449,7 +530,7 @@ function Planetarium({ addXp, setView }) {
         <div className="planetarium-stage">
           <div className="planetarium-stage-glow" />
           <div className="planetarium-stage-stars" />
-          <PlanetariumScene selectedPlanet={selectedId} onSelect={visitPlanet} speed={speed} paused={paused} />
+          <PlanetariumScene selectedPlanet={selectedId} onSelect={visitPlanet} onPortalSelect={(id) => { visitPlanet(id); const destinationsByPlanet = { mercury: "science", venus: "chemistry", earth: "biology", mars: "challenge", jupiter: "math", saturn: "flashcards", uranus: "mentor", neptune: "english" }; setView(destinationsByPlanet[id] || "dashboard"); }} speed={speed} paused={paused} />
           <div className="planetarium-stage-caption"><span>NOT TO SCALE</span><span>INTERACTIVE MODEL · ORBIT SPEED SIMULATION</span></div>
         </div>
         <div className="planetarium-controls">
@@ -814,7 +895,9 @@ function App() {
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={navigateTo} /><MentorRoom /></>;
     if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={navigateTo} /><ScienceLab addXp={addXp} progress={progress} /></>;
     if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={navigateTo} /><BiologyLab addXp={addXp} /></>;
-    if (view === "planetarium") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
+    if (view === "chemistry") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><SubjectLanding subject="chemistry" addXp={addXp} /></>;
+    if (view === "english") return <><ZoneHeader zone={destinations[7]} setView={navigateTo} /><SubjectLanding subject="english" addXp={addXp} /></>;
+    if (view === "planetarium") return <><ZoneHeader zone={destinations[8]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
     if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={navigateTo} /><MathArena addXp={addXp} /></>;
     if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={navigateTo} /><FocusMode progress={progress} addXp={addXp} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={navigateTo} />;
