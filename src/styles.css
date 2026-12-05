@@ -7176,3 +7176,52 @@ button:focus-visible,input:focus-visible,select:focus-visible {
 .world-legend, .continue-meta, .subject-card-foot, .milestone-track, .quiz-arena-meta, .quiz-live-stats {
   row-gap: 8px;
 }
+
+
+/* Dashboard first-pass simplification */
+.welcome-hero {
+  grid-template-columns: minmax(0, 1fr) 270px;
+  min-height: 205px;
+}
+
+.welcome-hero .hero-level,
+.welcome-hero .hero-floating-card,
+.welcome-hero .hero-floating-xp {
+  display: none;
+}
+
+.dashboard-quick-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dashboard-quick-stats .stat-card {
+  min-height: 82px;
+  padding: 12px 15px;
+}
+
+@media (max-width: 1000px) {
+  .welcome-hero {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+@media (max-width: 620px) {
+  .welcome-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-hero .hero-planet-wrap {
+    display: none;
+  }
+
+  .dashboard-quick-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dashboard-quick-stats .stat-card {
+    min-height: 70px;
+  }
+}
