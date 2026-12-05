@@ -14,19 +14,20 @@ const destinations = [
   { id: "math", title: "Math Arena", subtitle: "Turn problems into power-ups", icon: Brain, color: "violet", eyebrow: "PUZZLE DIMENSION", xp: 90, status: "Ready" },
   { id: "mentor", title: "Alo AI Mentor", subtitle: "Ask freely. Learn deeply.", icon: Sparkles, color: "pink", eyebrow: "YOUR STUDY COMPANION", xp: 0, status: "Always open" },
   { id: "challenge", title: "Challenge Zone", subtitle: "Daily quests and skill checks", icon: Target, color: "orange", eyebrow: "DAILY QUESTS", xp: 120, status: "New quest" },
-  { id: "flashcards", title: "Memory Garden", subtitle: "Remember more, revise smarter", icon: Bookmark, color: "green", eyebrow: "SMART REVISION", xp: 40, status: "3 decks" }
+  { id: "flashcards", title: "Memory Garden", subtitle: "Remember more, revise smarter", icon: Bookmark, color: "green", eyebrow: "SMART REVISION", xp: 40, status: "3 decks" },
+  { id: "biology", title: "Biology Cell Lab", subtitle: "Explore the building blocks of life", icon: Microscope, color: "green", eyebrow: "BIOLOGY EXPLORER", xp: 70, status: "Interactive model" }
 ];
 
 const lessons = [
   { id: 1, subject: "Physics", title: "Newton's Laws of Motion", chapter: "Force, mass & acceleration", progress: 68, duration: "12 min", icon: "⚛", color: "cyan", zone: "science", level: "CLASS 9–10" },
   { id: 2, subject: "Mathematics", title: "Algebra: Find the Unknown", chapter: "Linear equations made simple", progress: 42, duration: "10 min", icon: "π", color: "violet", zone: "math", level: "CLASS 9–10" },
-  { id: 3, subject: "Biology", title: "Inside the Living Cell", chapter: "Cell structure & organelles", progress: 0, duration: "15 min", icon: "🧬", color: "green", zone: "science", level: "CLASS 9–10" }
+  { id: 3, subject: "Biology", title: "Inside the Living Cell", chapter: "Cell structure & organelles", progress: 0, duration: "15 min", icon: "🧬", color: "green", zone: "biology", level: "CLASS 9–10" }
 ];
 
 const quizQuestions = [
-  { question: "A 4 kg object experiences a net force of 20 N. What is its acceleration?", choices: ["2 m/s²", "4 m/s²", "5 m/s²", "8 m/s²"], answer: 2, explanation: "Newton's second law: a = F ÷ m = 20 ÷ 4 = 5 m/s²." },
   { question: "Solve the equation: 3x + 5 = 17", choices: ["x = 3", "x = 4", "x = 5", "x = 6"], answer: 1, explanation: "Subtract 5 from both sides: 3x = 12. Divide by 3: x = 4." },
-  { question: "Which organelle is known as the powerhouse of the cell?", choices: ["Nucleus", "Ribosome", "Mitochondrion", "Cell wall"], answer: 2, explanation: "Mitochondria release usable energy for many of the cell's activities." }
+  { question: "What is 15% of 200?", choices: ["15", "20", "30", "45"], answer: 2, explanation: "15% = 0.15, and 0.15 × 200 = 30." },
+  { question: "A triangle has a base of 10 cm and a height of 6 cm. What is its area?", choices: ["16 cm²", "30 cm²", "60 cm²", "120 cm²"], answer: 1, explanation: "Area = ½ × base × height = ½ × 10 × 6 = 30 cm²." }
 ];
 
 const flashcards = [
@@ -166,7 +167,8 @@ function WorldMap({ setView }) {
     { id: "math", label: "Math Arena", hint: "Solve the unknown", icon: Brain, className: "world-math", color: "violet", number: "02" },
     { id: "mentor", label: "Alo Mentor", hint: "Ask anything", icon: Sparkles, className: "world-mentor", color: "pink", number: "03" },
     { id: "challenge", label: "Challenge Zone", hint: "Prove your mastery", icon: Trophy, className: "world-challenge", color: "orange", number: "04" },
-    { id: "flashcards", label: "Memory Garden", hint: "Remember more", icon: Bookmark, className: "world-memory", color: "green", number: "05" }
+    { id: "flashcards", label: "Memory Garden", hint: "Remember more", icon: Bookmark, className: "world-memory", color: "green", number: "05" },
+    { id: "biology", label: "Biology Cell Lab", hint: "Explore living cells", icon: Microscope, className: "world-biology", color: "green", number: "06" }
   ];
   return (
     <div className="universe-scene">
@@ -190,9 +192,10 @@ function WorldMap({ setView }) {
 }
 
 function MissionCard({ setView, progress }) {
+  const missionDate = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date()).toUpperCase();
   return (
     <motion.div className="mission-feature glass-card" whileHover={{ y: -3 }} transition={{ duration: .2 }}>
-      <div className="mission-top"><span className="mission-label"><i /> DAILY MISSION</span><span className="mission-date">TODAY · 08 DEC</span></div>
+      <div className="mission-top"><span className="mission-label"><i /> DAILY MISSION</span><span className="mission-date">TODAY · {missionDate}</span></div>
       <div className="mission-art"><div className="mission-art-orbit orbit-a" /><div className="mission-art-orbit orbit-b" /><div className="mission-crystal"><Sparkles size={39} /></div><span className="mission-star star-1">✦</span><span className="mission-star star-2">✧</span><span className="mission-star star-3">·</span></div>
       <span className="mission-category">PHYSICS · CLASS 9–10</span><h3>Force of nature</h3><p>Discover how force changes the motion of an object through a hands-on experiment.</p>
       <div className="mission-rewards"><span><Zap size={13} /> 120 XP</span><span><Clock3 size={13} /> 8 min</span><span><Star size={13} /> Beginner</span></div>
@@ -273,6 +276,69 @@ function ScienceLab({ addXp, progress }) {
       <div className="alo-insight glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15} /></span><div><strong>Alo's insight</strong><small>LEARNING COMPANION</small></div><i /></div><p>{mass} kg-এর বস্তুর উপর {force} N বল প্রয়োগ করলে ত্বরণ হবে {acceleration.toFixed(2)} m/s²। ভর একই রেখে বল বাড়ালে ত্বরণও বাড়বে।</p><span className="insight-tag">✦ TRY THIS: CHANGE ONE VARIABLE</span></div>
       <div className="concept-panel"><span>REMEMBER THIS</span><strong>More force = more acceleration</strong><p>For the same mass, acceleration increases when the applied force increases.</p></div>
     </div></div>
+  </div>;
+}
+
+
+const organelles = [
+  { id: "nucleus", name: "Nucleus", role: "The cell's control centre", description: "The nucleus stores most of the cell's genetic information (DNA) and helps coordinate cell activities, including growth and reproduction.", analogy: "Think of it as the city hall: it holds the instructions and helps coordinate what happens.", position: { left: "49%", top: "48%" }, color: "violet" },
+  { id: "mitochondria", name: "Mitochondria", role: "Energy producers", description: "Mitochondria carry out cellular respiration and release usable energy that powers many cell activities.", analogy: "Like a power station that supplies energy to a city.", position: { left: "72%", top: "35%" }, color: "orange" },
+  { id: "membrane", name: "Cell membrane", role: "The selective boundary", description: "The cell membrane surrounds the cell and controls which substances enter and leave it.", analogy: "Like a security gate that checks what can enter or exit.", position: { left: "23%", top: "51%" }, color: "cyan" },
+  { id: "ribosome", name: "Ribosomes", role: "Protein builders", description: "Ribosomes assemble amino acids into proteins using instructions carried by messenger RNA.", analogy: "Like tiny workshops that build the parts a cell needs.", position: { left: "61%", top: "68%" }, color: "pink" },
+  { id: "cytoplasm", name: "Cytoplasm", role: "The cell's working space", description: "Cytoplasm is the jelly-like material inside the cell membrane. It holds organelles and is where many chemical reactions happen.", analogy: "Like the space and roads inside a busy city where work gets done.", position: { left: "34%", top: "29%" }, color: "green" }
+];
+
+function BiologyLab({ addXp }) {
+  const [active, setActive] = useState("nucleus");
+  const [explored, setExplored] = useState([]);
+  const [bonusEarned, setBonusEarned] = useState(false);
+  const current = organelles.find((item) => item.id === active) || organelles[0];
+  function explore(id) {
+    setActive(id);
+    if (explored.includes(id)) return;
+    const next = [...explored, id];
+    setExplored(next);
+    addXp(5, "biology");
+    if (next.length === organelles.length && !bonusEarned) {
+      setBonusEarned(true);
+      addXp(20, "biology-complete");
+    }
+  }
+  return <div className="zone-content biology-layout">
+    <div className="cell-model-card glass-card">
+      <div className="simulation-heading"><div><span className="eyebrow">INTERACTIVE BIOLOGY MODEL</span><h2>Explore an animal cell</h2></div><span className="live-simulation"><i /> 2D MODEL</span></div>
+      <p className="simulation-intro">Select each glowing marker to discover what that organelle does. Explore all five to complete the cell tour.</p>
+      <div className="cell-stage">
+        <div className="cell-stage-label">ANIMAL CELL · NOT TO SCALE</div>
+        <div className="cell-glow" />
+        <div className="cell-shape">
+          <div className="cell-membrane" />
+          <div className="cell-cytoplasm" />
+          <div className="cell-nucleus"><span>DNA</span></div>
+          <div className="cell-nucleolus" />
+          <div className="cell-mito mito-one"><i /><i /></div>
+          <div className="cell-mito mito-two"><i /><i /></div>
+          <div className="cell-ribosome ribo-one" /><div className="cell-ribosome ribo-two" /><div className="cell-ribosome ribo-three" />
+          <div className="cell-vesicle vesicle-one" /><div className="cell-vesicle vesicle-two" />
+          {organelles.map((item) => <motion.button key={item.id} className={"organelle-pin " + item.color + (active === item.id ? " active" : "") + (explored.includes(item.id) ? " explored" : "")} style={item.position} onClick={() => explore(item.id)} whileHover={{ scale: 1.18 }} whileTap={{ scale: .92 }} aria-label={"Explore " + item.name}><span>{explored.includes(item.id) ? <Check size={11} /> : ""}</span></motion.button>)}
+        </div>
+        <div className="cell-stage-legend"><span><i className="pin-unexplored" /> Not explored</span><span><i className="pin-explored" /> Explored</span></div>
+      </div>
+      <div className="cell-exploration-progress"><div><span>YOUR CELL TOUR</span><b>{explored.length} / {organelles.length} explored</b></div><i><em style={{ width: (explored.length / organelles.length * 100) + "%" }} /></i></div>
+      <div className="organelle-picker">{organelles.map((item) => <button key={item.id} className={active === item.id ? "active" : ""} onClick={() => explore(item.id)}><span className={"organelle-picker-dot " + item.color}>{explored.includes(item.id) ? <Check size={10} /> : ""}</span>{item.name}</button>)}</div>
+    </div>
+    <div className="biology-side">
+      <motion.div className="organelle-detail glass-card" key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <span className="eyebrow">ORGANELE SPOTLIGHT</span>
+        <div className={"organelle-detail-icon " + current.color}>{current.id === "nucleus" ? "◉" : current.id === "mitochondria" ? "ϟ" : current.id === "membrane" ? "◎" : current.id === "ribosome" ? "⁙" : "◌"}</div>
+        <h3>{current.name}</h3><span className="organelle-role">{current.role}</span>
+        <p>{current.description}</p>
+        <div className="organelle-analogy"><Lightbulb size={15} /><span>{current.analogy}</span></div>
+        <div className="organelle-detail-foot">{explored.includes(current.id) ? <><CheckCircle2 size={13} /> EXPLORED · +5 XP</> : <><Sparkles size={13} /> EXPLORE THIS ORGANELLE · +5 XP</>}</div>
+      </motion.div>
+      <div className="cell-fact-card"><span>QUICK FACT</span><strong>Not all cells are the same.</strong><p>Plant cells have structures such as a cell wall and chloroplasts that animal cells do not have.</p></div>
+      <div className="cell-quiz-card glass-card"><span className="eyebrow">CHECK YOUR UNDERSTANDING</span><strong>Which organelle releases usable energy?</strong><button onClick={() => explore("mitochondria")}>Reveal the answer <ArrowUpRight size={13} /></button></div>
+    </div>
   </div>;
 }
 
@@ -454,6 +520,7 @@ function App() {
     if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={setView} /><Flashcards addXp={addXp} /></>;
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={setView} /><MentorRoom /></>;
     if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={setView} /><ScienceLab addXp={addXp} progress={progress} /></>;
+    if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={setView} /><BiologyLab addXp={addXp} /></>;
     if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={setView} /><MathArena addXp={addXp} /></>;
     if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={setView} /><FocusMode progress={progress} addXp={addXp} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
