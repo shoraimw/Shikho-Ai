@@ -20,21 +20,21 @@ function Brand() {
   );
 }
 
-function Topbar({ view, setView, liteMode, setLiteMode }) {
+function Topbar({ view, setView, openZone, liteMode, setLiteMode }) {
   return (
     <header className="topbar">
       <Brand />
       <nav className="top-nav" aria-label="Main navigation">
         <button className={view === "world" ? "nav-link active" : "nav-link"} onClick={() => setView("world")}>Explore</button>
-        <button className={view === "zone" ? "nav-link active" : "nav-link"} onClick={() => setView("zone")}>Learning path</button>
-        <button className="nav-link" onClick={() => setView("zone")}>My quests <span className="nav-dot" /></button>
+        <button className={view === "zone" ? "nav-link active" : "nav-link"} onClick={() => openZone("progress")}>Learning path</button>
+        <button className="nav-link" onClick={() => openZone("challenge")}>My quests <span className="nav-dot" /></button>
       </nav>
       <div className="top-actions">
         <button className={liteMode ? "mode-toggle selected" : "mode-toggle"} onClick={() => setLiteMode(!liteMode)} title="Switch visual mode">
           <span>{liteMode ? "▤" : "◈"}</span><span className="mode-label">{liteMode ? "Lite view" : "3D view"}</span>
         </button>
         <div className="streak-pill"><span>🔥</span> 7 day streak</div>
-        <button className="profile-chip" onClick={() => setView("zone")} aria-label="Open learner profile">
+        <button className="profile-chip" onClick={() => openZone("progress")} aria-label="Open learner profile">
           <span className="avatar">E</span><span className="profile-name">Explorer</span><span className="chevron">⌄</span>
         </button>
       </div>
@@ -225,8 +225,8 @@ function MathArena() {
   const correct = choice === "4";
   return (
     <div className="math-layout">
-      <div className="math-hero panel"><span className="eyebrow">LEVEL 02 · ALGEBRA GATE</span><div className="math-symbol">π</div><h2>Unlock the pattern</h2><p>Use what you know. Find the missing value to open the next gate.</p><div className="math-sequence"><span>2</span><i>+</i><span>2</span><i>=</i><b>?</b></div><div className="math-answer-grid">{["3","4","5","6"].map((answer) => <button key={answer} className={choice === answer ? "answer-choice selected" : "answer-choice"} onClick={() => { setChoice(answer); setChecked(false); }}>{answer}</button>)}</div><button className="primary-button" disabled={!choice} onClick={() => setChecked(true)}>Check answer <span>→</span></button>{checked && <div className={correct ? "feedback correct" : "feedback incorrect"}>{correct ? "✦ Correct! Gate unlocked. +40 XP" : "Not quite. Try again — break the problem into smaller steps."}</div>}</div>
-      <div className="math-side"><div className="panel skill-panel"><span className="eyebrow">YOUR MATH SKILLS</span><h3>Building momentum</h3><div className="skill-line"><span>Number sense</span><b>82%</b><i><em style={{ width: "82%" }} /></i></div><div className="skill-line"><span>Algebra</span><b>54%</b><i><em style={{ width: "54%" }} /></i></div><div className="skill-line"><span>Geometry</span><b>36%</b><i><em style={{ width: "36%" }} /></i></div></div><div className="alo-card panel"><div className="alo-heading"><span className="alo-avatar">✦</span><div><strong>Need a hint?</strong><small>ALO'S GUIDANCE</small></div></div><p>Think about what addition means: if you have two groups of two, how many do you have altogether?</p></div></div>
+      <div className="math-hero panel"><span className="eyebrow">LEVEL 02 · ALGEBRA GATE</span><div className="math-symbol">π</div><h2>Unlock the pattern</h2><p>Use what you know. Find the missing value to open the next gate.</p><div className="math-sequence"><span>3x + 5</span><i>=</i><b>17</b></div><div className="math-answer-grid">{["3","4","5","6"].map((answer) => <button key={answer} className={choice === answer ? "answer-choice selected" : "answer-choice"} onClick={() => { setChoice(answer); setChecked(false); }}>{answer}</button>)}</div><button className="primary-button" disabled={!choice} onClick={() => setChecked(true)}>Check answer <span>→</span></button>{checked && <div className={correct ? "feedback correct" : "feedback incorrect"}>{correct ? "✦ Correct! x = 4. Gate unlocked. +40 XP" : "Not quite. Subtract 5 first, then divide both sides by 3."}</div>}</div>
+      <div className="math-side"><div className="panel skill-panel"><span className="eyebrow">YOUR MATH SKILLS</span><h3>Building momentum</h3><div className="skill-line"><span>Number sense</span><b>82%</b><i><em style={{ width: "82%" }} /></i></div><div className="skill-line"><span>Algebra</span><b>54%</b><i><em style={{ width: "54%" }} /></i></div><div className="skill-line"><span>Geometry</span><b>36%</b><i><em style={{ width: "36%" }} /></i></div></div><div className="alo-card panel"><div className="alo-heading"><span className="alo-avatar">✦</span><div><strong>Need a hint?</strong><small>ALO'S GUIDANCE</small></div></div><p>First subtract 5 from both sides. Then divide by 3 to isolate x. What value do you get?</p></div></div>
     </div>
   );
 }
@@ -234,17 +234,23 @@ function MathArena() {
 function MentorZone() {
   const [messages, setMessages] = useState([{ from: "alo", text: "Hey there, explorer! ✨ I'm Alo. What are you curious about today?" }]);
   const [draft, setDraft] = useState("");
-  const prompts = ["Explain gravity in Bangla", "Give me a science quiz", "I don't understand fractions"];
+  const [language, setLanguage] = useState("en");
+  const prompts = language === "bn"
+    ? ["মাধ্যাকর্ষণ বাংলায় বোঝাও", "আমাকে একটি বিজ্ঞান কুইজ দাও", "ভগ্নাংশ বুঝতে পারছি না"]
+    : ["Explain gravity in Bangla", "Give me a science quiz", "I don't understand fractions"];
   function send(text) {
     const clean = text.trim();
     if (!clean) return;
-    setMessages((current) => [...current, { from: "you", text: clean }, { from: "alo", text: "Great question! Let's break it into smaller steps. First, tell me what you already understand about this topic. Then we can explore an example together. 🌱" }]);
+    const reply = language === "bn"
+      ? "দারুণ প্রশ্ন! চলো বিষয়টি ছোট ছোট ধাপে বুঝি। প্রথমে বলো, এই বিষয়টি সম্পর্কে তুমি আগে থেকে কী জানো? তারপর আমরা একটি উদাহরণ দেখব। 🌱"
+      : "Great question! Let's break it into smaller steps. First, tell me what you already understand about this topic. Then we can explore an example together. 🌱";
+    setMessages((current) => [...current, { from: "you", text: clean }, { from: "alo", text: reply }]);
     setDraft("");
   }
   return (
     <div className="mentor-layout">
       <div className="mentor-profile panel"><div className="mentor-orb"><span>✦</span><i /><b /></div><span className="eyebrow">YOUR LEARNING COMPANION</span><h2>Meet Alo.</h2><p>A friendly guide for curious minds. Ask questions, explore ideas and learn at your own pace.</p><div className="mentor-tags"><span>বাংলা + English</span><span>Patient explanations</span><span>Step-by-step hints</span></div><div className="demo-disclaimer">Prototype preview: Alo's replies are scripted examples, not live AI responses.</div></div>
-      <div className="chat-panel panel"><div className="chat-top"><div><strong>Chat with Alo</strong><small><i /> READY TO EXPLORE</small></div><span className="chat-spark">✧</span></div><div className="chat-messages">{messages.map((message, index) => <div className={"chat-message " + message.from} key={index}><span className="chat-avatar">{message.from === "alo" ? "✦" : "E"}</span><div><small>{message.from === "alo" ? "ALO" : "YOU"}</small><p>{message.text}</p></div></div>)}</div><div className="prompt-chips">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div><form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask anything you're curious about..." /><button type="submit" aria-label="Send message">↑</button></form></div>
+      <div className="chat-panel panel"><div className="chat-top"><div><strong>Chat with Alo</strong><small><i /> READY TO EXPLORE</small></div><div className="chat-tools"><button className={language === "bn" ? "chat-language active" : "chat-language"} onClick={() => setLanguage("bn")}>বাংলা</button><button className={language === "en" ? "chat-language active" : "chat-language"} onClick={() => setLanguage("en")}>EN</button></div></div><div className="chat-messages">{messages.map((message, index) => <div className={"chat-message " + message.from} key={index}><span className="chat-avatar">{message.from === "alo" ? "✦" : "E"}</span><div><small>{message.from === "alo" ? "ALO" : "YOU"}</small><p>{message.text}</p></div></div>)}</div><div className="prompt-chips">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div><form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask anything you're curious about..." /><button type="submit" aria-label="Send message">↑</button></form></div>
     </div>
   );
 }
@@ -295,7 +301,7 @@ function App() {
   return (
     <div className={liteMode ? "app lite-mode" : "app"}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
-      <Topbar view={view} setView={setView} liteMode={liteMode} setLiteMode={setLiteMode} />
+      <Topbar view={view} setView={setView} openZone={openZone} liteMode={liteMode} setLiteMode={setLiteMode} />
       <main className="main-shell">
         {view === "world" ? <WorldView openZone={openZone} liteMode={liteMode} /> : <ZoneView zoneId={activeDestination ? activeDestination.id : activeZone} setView={setView} />}
       </main>
