@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PlanetariumScene, { PLANETS } from "./PlanetariumScene.jsx";
 import {
@@ -55,15 +55,43 @@ const initialProgress = {
   completedQuests: 8,
   lessonsCompleted: 3,
   focusMinutes: 270,
+  focusSessions: 0,
   mastered: 12,
   experiments: 1,
+  visitedPlanets: ["earth"],
+  exploredOrganelles: [],
+  knownFlashcards: [],
+  completedTopics: { chemistry: [], english: [] },
+  claimedRewards: {},
   lastVisit: new Date().toDateString()
 };
 
 function readProgress() {
   try {
     const saved = window.localStorage.getItem("shikho-ai-progress-v2");
-    const current = saved ? { ...initialProgress, ...JSON.parse(saved) } : { ...initialProgress };
+    const parsed = saved ? JSON.parse(saved) : {};
+    const stored = parsed && typeof parsed === "object" ? parsed : {};
+    const readLegacyList = (key) => {
+      try {
+        const value = JSON.parse(window.localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    };
+    const current = {
+      ...initialProgress,
+      ...stored,
+      focusSessions: Number.isFinite(stored.focusSessions) ? stored.focusSessions : 0,
+      visitedPlanets: Array.isArray(stored.visitedPlanets) ? stored.visitedPlanets : [...initialProgress.visitedPlanets],
+      exploredOrganelles: Array.isArray(stored.exploredOrganelles) ? stored.exploredOrganelles : [],
+      knownFlashcards: Array.isArray(stored.knownFlashcards) ? stored.knownFlashcards : [],
+      completedTopics: {
+        chemistry: Array.isArray(stored.completedTopics?.chemistry) ? stored.completedTopics.chemistry : readLegacyList("shikho-ai-chemistry-completed-v1"),
+        english: Array.isArray(stored.completedTopics?.english) ? stored.completedTopics.english : readLegacyList("shikho-ai-english-completed-v1")
+      },
+      claimedRewards: stored.claimedRewards && typeof stored.claimedRewards === "object" && !Array.isArray(stored.claimedRewards) ? stored.claimedRewards : {}
+    };
     const today = new Date().toDateString();
     if (current.lastVisit !== today) {
       const yesterday = new Date();
@@ -280,15 +308,16 @@ function ZoneHeader({ zone, setView }) {
   return <div className="zone-page-header"><button className="back-link" onClick={() => setView("dashboard")}><ArrowLeft size={15} /> Back to universe</button><div className="zone-heading"><div className={"zone-heading-icon " + zone.color}><Icon size={25} /></div><div><span className="eyebrow">{zone.eyebrow}</span><h1>{zone.title}</h1><p>{zone.subtitle}</p></div><span className="zone-reward"><Zap size={14} /> {zone.xp || "∞"} XP</span></div></div>;
 }
 
-function ScienceLab({ addXp, progress }) {
+function ScienceLab({ claimReward, progress }) {
   const [force, setForce] = useState(20);
   const [mass, setMass] = useState(4);
   const [saved, setSaved] = useState(false);
   const acceleration = force / mass;
   const motionDistance = Math.min(115, force * 3.1);
+  const experimentRewardClaimed = Boolean(progress.claimedRewards?.["experiment:newton-second-law"]);
   function saveExperiment() {
     if (saved) return;
-    addXp(20, "experiment");
+    claimReward("experiment:newton-second-law", 20, "experiment");
     setSaved(true);
   }
   return <div className="zone-content">
@@ -296,7 +325,7 @@ function ScienceLab({ addXp, progress }) {
       <div className="physics-stage"><div className="stage-stars-mini" /><div className="stage-label">FRICTIONLESS SURFACE <i /> EXPERIMENT MODE</div><div className="physics-grid-floor" /><div className="vector-arrow" style={{ width: Math.max(20, force * 4.2) + "px" }}><span>F = {force} N</span><i /></div><motion.div className="physics-cube" animate={{ x: motionDistance }} transition={{ type: "spring", stiffness: 65, damping: 14 }}><div className="cube-top" /><div className="cube-front"><strong>{mass}</strong><small>kg</small></div><div className="cube-side" /></motion.div><div className="stage-floor-line" /><div className="stage-object-label">OBJECT A · VARIABLE MASS</div><div className="stage-measure"><span>ACCELERATION</span><strong>{acceleration.toFixed(2)} <small>m/s²</small></strong></div></div>
       <div className="formula-card"><span>NEWTON'S SECOND LAW</span><strong>F = m × a</strong><small>Force = mass × acceleration</small></div>
       <div className="experiment-controls"><div className="range-control"><div><label htmlFor="force-range">Applied force</label><strong>{force} <small>N</small></strong></div><input id="force-range" type="range" min="0" max="30" value={force} onChange={(e) => { setForce(Number(e.target.value)); setSaved(false); }} /><div className="range-labels"><small>0 N</small><small>30 N</small></div></div><div className="range-control"><div><label htmlFor="mass-range">Object mass</label><strong>{mass} <small>kg</small></strong></div><input id="mass-range" type="range" min="1" max="10" value={mass} onChange={(e) => { setMass(Number(e.target.value)); setSaved(false); }} /><div className="range-labels"><small>1 kg</small><small>10 kg</small></div></div></div>
-      <div className="simulation-actions"><button className="button-ghost" onClick={() => { setForce(20); setMass(4); setSaved(false); }}><RotateCcw size={14} /> Reset experiment</button><button className="button-primary" onClick={saveExperiment} disabled={saved}>{saved ? <><Check size={15} /> Result saved</> : <>Save result <Plus size={15} /> +20 XP</>}</button></div>
+      <div className="simulation-actions"><button className="button-ghost" onClick={() => { setForce(20); setMass(4); setSaved(false); }}><RotateCcw size={14} /> Reset experiment</button><button className="button-primary" onClick={saveExperiment} disabled={saved}>{saved ? <><Check size={15} /> Result saved</> : experimentRewardClaimed ? <>Save result <Plus size={15} /></> : <>Save result <Plus size={15} /> +20 XP</>}</button></div>
     </div>
     <div className="science-side"><div className="result-panel glass-card"><span className="eyebrow">CALCULATED RESULT</span><div className="result-number">{acceleration.toFixed(2)}<small>m/s²</small></div><p>Acceleration of the object</p><div className="result-equation">{force} ÷ {mass} = <b>{acceleration.toFixed(2)}</b></div><div className="result-insight"><Lightbulb size={15} /><span>{force === 0 ? "No net force means no acceleration in this simplified model." : acceleration > 6 ? "That's a strong acceleration! Notice how a smaller mass responds more quickly." : "Try doubling the force while keeping mass constant to see acceleration rise."}</span></div></div>
       <div className="alo-insight glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15} /></span><div><strong>Alo's insight</strong><small>LEARNING COMPANION</small></div><i /></div><p>{mass} kg-এর বস্তুর উপর {force} N বল প্রয়োগ করলে ত্বরণ হবে {acceleration.toFixed(2)} m/s²। ভর একই রেখে বল বাড়ালে ত্বরণও বাড়বে।</p><span className="insight-tag">✦ TRY THIS: CHANGE ONE VARIABLE</span></div>
@@ -314,20 +343,20 @@ const organelles = [
   { id: "cytoplasm", name: "Cytoplasm", role: "The cell's working space", description: "Cytoplasm is the jelly-like material inside the cell membrane. It holds organelles and is where many chemical reactions happen.", analogy: "Like the space and roads inside a busy city where work gets done.", position: { left: "34%", top: "29%" }, color: "green" }
 ];
 
-function BiologyLab({ addXp }) {
+function BiologyLab({ claimReward, progress }) {
   const [active, setActive] = useState("nucleus");
-  const [explored, setExplored] = useState([]);
-  const [bonusEarned, setBonusEarned] = useState(false);
+  const explored = progress.exploredOrganelles || [];
+  const bonusEarned = Boolean(progress.claimedRewards?.["biology:cell-tour-complete"]);
   const current = organelles.find((item) => item.id === active) || organelles[0];
   function explore(id) {
     setActive(id);
     if (explored.includes(id)) return;
     const next = [...explored, id];
-    setExplored(next);
-    addXp(5, "biology");
+    claimReward("biology:organelle:" + id, 5, "biology", (current) => ({
+      exploredOrganelles: [...new Set([...(current.exploredOrganelles || []), id])]
+    }));
     if (next.length === organelles.length && !bonusEarned) {
-      setBonusEarned(true);
-      addXp(20, "biology-complete");
+      claimReward("biology:cell-tour-complete", 20, "biology");
     }
   }
   return <div className="zone-content biology-layout">
@@ -368,7 +397,7 @@ function BiologyLab({ addXp }) {
   </div>;
 }
 
-function MathArena({ addXp }) {
+function MathArena({ claimReward, progress }) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState(-1);
   const [checked, setChecked] = useState(false);
@@ -384,7 +413,7 @@ function MathArena({ addXp }) {
   function next() {
     if (questionIndex === quizQuestions.length - 1) {
       setFinished(true);
-      if (score + (correct ? 0 : 0) >= 2) addXp(50, "math");
+      if (score >= 2) claimReward("math-arena:" + new Date().toDateString(), 50, "math");
       return;
     }
     setQuestionIndex((i) => i + 1);
@@ -392,7 +421,7 @@ function MathArena({ addXp }) {
     setChecked(false);
   }
   function restart() { setQuestionIndex(0); setSelected(-1); setChecked(false); setScore(0); setFinished(false); }
-  return <div className="zone-content math-arena-layout"><div className="math-challenge-card glass-card"><div className="math-challenge-top"><span className="eyebrow">LEVEL 02 · THINKING GATE</span><span className="mini-badge">+50 XP REWARD</span></div>{!finished ? <><div className="math-gate-symbol">π</div><h2>Unlock the pattern.</h2><p>Take your time. Choose the answer that makes sense, then see why it works.</p><div className="math-progress-label"><span>QUESTION {questionIndex + 1} OF {quizQuestions.length}</span><span>{score} CORRECT</span></div><div className="math-progress-track"><i style={{ width: ((questionIndex + 1) / quizQuestions.length * 100) + "%" }} /></div><h3 className="math-question">{question.question}</h3><div className="math-answer-list">{question.choices.map((choice, index) => <button key={choice} className={"math-answer" + (selected === index ? " selected" : "") + (checked && index === question.answer ? " right-answer" : "") + (checked && selected === index && !correct ? " wrong-answer" : "")} onClick={() => { if (!checked) setSelected(index); }}><span>{String.fromCharCode(65 + index)}</span>{choice}<i>{checked && index === question.answer ? <CheckCircle2 size={17} /> : selected === index ? "●" : "○"}</i></button>)}</div>{checked && <div className={"answer-explanation " + (correct ? "good" : "try-again")}><strong>{correct ? "That's right! ✨" : "Let's learn from this."}</strong><p>{question.explanation}</p></div>}<div className="math-actions">{!checked ? <button className="button-primary" disabled={selected < 0} onClick={submit}>Check answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={next}>{questionIndex === quizQuestions.length - 1 ? "See my result" : "Next question"} <ArrowRight size={15} /></button>}</div></> : <div className="quiz-finished"><div className="finish-trophy"><Trophy size={38} /></div><span className="eyebrow">GATE COMPLETE</span><h2>{score} / {quizQuestions.length} correct</h2><p>{score === 3 ? "Brilliant work! You mastered every question." : "Good effort. Review the explanations and give it another try."}</p><button className="button-primary" onClick={restart}><RotateCcw size={15} /> Try again</button></div>}</div><div className="math-side-stack"><div className="math-tip-card glass-card"><div className="tip-icon"><Lightbulb size={18} /></div><span className="eyebrow">ALO'S STUDY TIP</span><h3>Don't rush the answer.</h3><p>Read the question twice. Identify what is known, what is missing, and which rule connects them.</p></div><div className="math-skill-card glass-card"><span className="eyebrow">SKILL POWER</span><h3>Building momentum</h3>{[{label:"Number sense",value:82},{label:"Algebra",value:54},{label:"Problem solving",value:67}].map((skill) => <div className="skill-meter" key={skill.label}><div><span>{skill.label}</span><b>{skill.value}%</b></div><i><em style={{ width: skill.value + "%" }} /></i></div>)}</div></div></div>;
+  return <div className="zone-content math-arena-layout"><div className="math-challenge-card glass-card"><div className="math-challenge-top"><span className="eyebrow">LEVEL 02 · THINKING GATE</span><span className="mini-badge">+50 XP REWARD</span></div>{!finished ? <><div className="math-gate-symbol">π</div><h2>Unlock the pattern.</h2><p>Take your time. Choose the answer that makes sense, then see why it works.</p><div className="math-progress-label"><span>QUESTION {questionIndex + 1} OF {quizQuestions.length}</span><span>{score} CORRECT</span></div><div className="math-progress-track"><i style={{ width: ((questionIndex + 1) / quizQuestions.length * 100) + "%" }} /></div><h3 className="math-question">{question.question}</h3><div className="math-answer-list">{question.choices.map((choice, index) => <button key={choice} className={"math-answer" + (selected === index ? " selected" : "") + (checked && index === question.answer ? " right-answer" : "") + (checked && selected === index && !correct ? " wrong-answer" : "")} onClick={() => { if (!checked) setSelected(index); }}><span>{String.fromCharCode(65 + index)}</span>{choice}<i>{checked && index === question.answer ? <CheckCircle2 size={17} /> : selected === index ? "●" : "○"}</i></button>)}</div>{checked && <div className={"answer-explanation " + (correct ? "good" : "try-again")}><strong>{correct ? "That's right! ✨" : "Let's learn from this."}</strong><p>{question.explanation}</p></div>}<div className="math-actions">{!checked ? <button className="button-primary" disabled={selected < 0} onClick={submit}>Check answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={next}>{questionIndex === quizQuestions.length - 1 ? "See my result" : "Next question"} <ArrowRight size={15} /></button>}</div></> : <div className="quiz-finished"><div className="finish-trophy"><Trophy size={38} /></div><span className="eyebrow">GATE COMPLETE</span><h2>{score} / {quizQuestions.length} correct</h2><p>{score === 3 ? "Brilliant work! You mastered every question." : "Good effort. Review the explanations and give it another try."}</p><small className="math-reward-note">{score < 2 ? "Get at least 2 correct answers to qualify for the 50 XP daily reward." : progress.claimedRewards?.["math-arena:" + new Date().toDateString()] ? "Your 50 XP daily reward has already been collected." : "You qualified for the 50 XP daily reward."}</small><button className="button-primary" onClick={restart}><RotateCcw size={15} /> Try again</button></div>}</div><div className="math-side-stack"><div className="math-tip-card glass-card"><div className="tip-icon"><Lightbulb size={18} /></div><span className="eyebrow">ALO'S STUDY TIP</span><h3>Don't rush the answer.</h3><p>Read the question twice. Identify what is known, what is missing, and which rule connects them.</p></div><div className="math-skill-card glass-card"><span className="eyebrow">SKILL POWER</span><h3>Building momentum</h3>{[{label:"Number sense",value:82},{label:"Algebra",value:54},{label:"Problem solving",value:67}].map((skill) => <div className="skill-meter" key={skill.label}><div><span>{skill.label}</span><b>{skill.value}%</b></div><i><em style={{ width: skill.value + "%" }} /></i></div>)}</div></div></div>;
 }
 
 function makeAloReply(text, language) {
@@ -455,23 +484,22 @@ const subjectModules = {
   }
 };
 
-function SubjectLanding({ subject, addXp }) {
+function SubjectLanding({ subject, claimReward, progress }) {
   const config = subjectModules[subject];
   const [activeId, setActiveId] = useState(config.topics[0].id);
-  const storageKey = "shikho-ai-" + subject + "-completed-v1";
-  const [completed, setCompleted] = useState(() => {
-    try { return JSON.parse(window.localStorage.getItem(storageKey) || "[]"); } catch { return []; }
-  });
+  const completed = progress.completedTopics?.[subject] || [];
   const [answer, setAnswer] = useState(null);
   const active = config.topics.find((topic) => topic.id === activeId) || config.topics[0];
   const isCorrect = answer === active.answer;
   function chooseTopic(id) { setActiveId(id); setAnswer(null); }
   function completeTopic() {
     if (!isCorrect || completed.includes(active.id)) return;
-    const next = [...completed, active.id];
-    setCompleted(next);
-    window.localStorage.setItem(storageKey, JSON.stringify(next));
-    addXp(10, subject);
+    claimReward("lesson:" + subject + ":" + active.id, 10, "lesson", (current) => ({
+      completedTopics: {
+        ...current.completedTopics,
+        [subject]: [...new Set([...(current.completedTopics?.[subject] || []), active.id])]
+      }
+    }));
   }
   return <div className={"zone-content subject-hub " + subject + "-hub"}>
     <section className="subject-hub-hero glass-card">
@@ -508,9 +536,9 @@ function SubjectLanding({ subject, addXp }) {
     </div>
   </div>;
 }
-function Planetarium({ addXp, setView }) {
+function Planetarium({ claimReward, progress, setView }) {
   const [selectedId, setSelectedId] = useState("earth");
-  const [visited, setVisited] = useState(["earth"]);
+  const visited = progress.visitedPlanets || ["earth"];
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
   const selected = PLANETS.find((planet) => planet.id === selectedId) || PLANETS[1];
@@ -518,8 +546,9 @@ function Planetarium({ addXp, setView }) {
   function visitPlanet(id) {
     setSelectedId(id);
     if (visited.includes(id)) return;
-    setVisited((current) => [...current, id]);
-    addXp(15, "planet");
+    claimReward("planet:" + id, 15, "planet", (current) => ({
+      visitedPlanets: [...new Set([...(current.visitedPlanets || ["earth"]), id])]
+    }));
   }
 
   return <div className="zone-content planetarium-layout">
@@ -627,7 +656,7 @@ const quizDifficulties = [
   { id: "master", label: "Mastermind", detail: "Prove your mastery", reward: "40 XP / correct" }
 ];
 
-function ChallengeZone({ addXp, progress }) {
+function ChallengeZone({ claimReward, progress }) {
   const [category, setCategory] = useState("mixed");
   const [difficulty, setDifficulty] = useState("explorer");
   const [runId, setRunId] = useState(0);
@@ -644,11 +673,26 @@ function ChallengeZone({ addXp, progress }) {
   const [hintOpen, setHintOpen] = useState(false);
   const [fiftyUsed, setFiftyUsed] = useState(false);
   const [hiddenOptions, setHiddenOptions] = useState([]);
-  const [bestScore, setBestScore] = useState(() => Number(window.localStorage.getItem("shikho-quiz-best") || 0));
+  const [rewardAwarded, setRewardAwarded] = useState(null);
+  const [bestScores, setBestScores] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("shikho-quiz-best-v2") || "null");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) return saved;
+    } catch {}
+    const legacyBest = Number(window.localStorage.getItem("shikho-quiz-best") || 0);
+    return legacyBest > 0 ? { "mixed:explorer": legacyBest } : {};
+  });
+  const bestKey = category + ":" + difficulty;
+  const bestScore = Number(bestScores[bestKey] || 0);
 
   const questions = useMemo(() => {
     const pool = quizBank.filter((question) => question.level === difficulty && (category === "mixed" || question.category === category));
-    return pool.sort(() => Math.random() - 0.5).slice(0, category === "mixed" ? 5 : 2);
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled.slice(0, category === "mixed" ? 5 : 2);
   }, [category, difficulty, runId]);
   const current = questions[index];
 
@@ -669,6 +713,7 @@ function ChallengeZone({ addXp, progress }) {
     setIndex(0); setChoice(-1); setAnswered(false); setScore(0); setFinished(false);
     setSecondsLeft(25); setAnswers([]); setCombo(0); setBestCombo(0);
     setHintOpen(false); setFiftyUsed(false); setHiddenOptions([]);
+    setRewardAwarded(null);
     setStarted(true);
   }
 
@@ -693,10 +738,12 @@ function ChallengeZone({ addXp, progress }) {
     if (index >= questions.length - 1) {
       setFinished(true);
       const earned = 15 + score * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + (score === questions.length ? 30 : 0);
-      addXp(earned, "quest");
+      const rewardKey = "quiz:" + category + ":" + difficulty + ":" + new Date().toDateString();
+      setRewardAwarded(claimReward(rewardKey, earned, "quest"));
       if (score > bestScore) {
-        setBestScore(score);
-        window.localStorage.setItem("shikho-quiz-best", String(score));
+        const nextBestScores = { ...bestScores, [bestKey]: score };
+        setBestScores(nextBestScores);
+        window.localStorage.setItem("shikho-quiz-best-v2", JSON.stringify(nextBestScores));
       }
       return;
     }
@@ -708,7 +755,11 @@ function ChallengeZone({ addXp, progress }) {
   function useFiftyFifty() {
     if (fiftyUsed || answered || !current) return;
     const wrongOptions = current.options.map((_, optionIndex) => optionIndex).filter((optionIndex) => optionIndex !== current.answer);
-    setHiddenOptions(wrongOptions.sort(() => Math.random() - 0.5).slice(0, 2));
+    for (let i = wrongOptions.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [wrongOptions[i], wrongOptions[j]] = [wrongOptions[j], wrongOptions[i]];
+    }
+    setHiddenOptions(wrongOptions.slice(0, 2));
     setFiftyUsed(true);
   }
 
@@ -716,11 +767,14 @@ function ChallengeZone({ addXp, progress }) {
     setStarted(false); setFinished(false); setIndex(0); setChoice(-1); setAnswered(false);
     setScore(0); setAnswers([]); setSecondsLeft(25); setCombo(0); setBestCombo(0);
     setHintOpen(false); setFiftyUsed(false); setHiddenOptions([]);
+    setRewardAwarded(null);
   }
 
   const categoryLabel = quizCategories.find((item) => item.id === category)?.label || "Mixed universe";
   const difficultyLabel = quizDifficulties.find((item) => item.id === difficulty)?.label || "Explorer";
   const accuracy = answers.length ? Math.round((score / answers.length) * 100) : 0;
+  const earnedXp = 15 + score * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + (score === questions.length ? 30 : 0);
+  const questionLimit = category === "mixed" ? 5 : 2;
   const weakTopics = [...new Set(answers.filter((answer) => !answer.correct).map((answer) => answer.question.topic))];
 
   return <div className="zone-content quiz-galaxy-layout">
@@ -736,7 +790,7 @@ function ChallengeZone({ addXp, progress }) {
 
     {!started ? <div className="quiz-launch-grid">
       <section className="quiz-config-card glass-card">
-        <div className="quiz-config-heading"><div><span className="eyebrow">MISSION SETUP</span><h3>Choose your challenge</h3></div><span className="mini-badge">BEST: {bestScore} / 5</span></div>
+        <div className="quiz-config-heading"><div><span className="eyebrow">MISSION SETUP</span><h3>Choose your challenge</h3></div><span className="mini-badge">BEST: {bestScore} / {questionLimit}</span></div>
         <span className="quiz-config-label">01 · SELECT A LEARNING WORLD</span>
         <div className="quiz-category-grid">
           {quizCategories.map((item) => {
@@ -782,7 +836,7 @@ function ChallengeZone({ addXp, progress }) {
       <span className="eyebrow">CHALLENGE COMPLETE · {difficultyLabel.toUpperCase()}</span>
       <h2>{score} / {questions.length} correct</h2>
       <p>{accuracy >= 80 ? "Outstanding work, explorer. Your knowledge is reaching a new orbit." : accuracy >= 50 ? "Nice effort. Review the tricky concepts and take another run." : "Every attempt teaches you something. Let's strengthen the foundations."}</p>
-      <div className="quiz-result-metrics"><div><strong>{accuracy}%</strong><small>ACCURACY</small></div><div><strong>{bestCombo}×</strong><small>BEST COMBO</small></div><div><strong>+{15 + score * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + (score === questions.length ? 30 : 0)}</strong><small>XP EARNED</small></div></div>
+      <div className="quiz-result-metrics"><div><strong>{accuracy}%</strong><small>ACCURACY</small></div><div><strong>{bestCombo}×</strong><small>BEST COMBO</small></div><div><strong>{rewardAwarded ? "+" + earnedXp : "—"}</strong><small>{rewardAwarded ? "XP EARNED" : "DAILY REWARD CLAIMED"}</small></div></div>
       <div className="quiz-result-recommendation"><span><Lightbulb size={15} /> YOUR NEXT STEP</span><strong>{weakTopics.length ? "Revisit: " + weakTopics.slice(0, 2).join(" and ") : "Try a harder difficulty next!"}</strong><small>{weakTopics.length ? "A focused review of these topics can help you improve your next score." : "You cleared this challenge. Raise the difficulty to keep growing."}</small></div>
       <div className="quiz-review"><div className="quiz-review-heading"><strong>Answer review</strong><small>{answers.filter((answer) => answer.correct).length} correct · {answers.filter((answer) => !answer.correct).length} to revisit</small></div>{answers.map((answer, answerIndex) => <div className="quiz-review-row" key={answer.question.id}><span className={answer.correct ? "review-mark correct" : "review-mark wrong"}>{answer.correct ? <Check size={13} /> : <X size={13} />}</span><div><strong>{answer.question.q}</strong><small>{answer.correct ? "Correct" : "Answer: " + answer.question.options[answer.question.answer]}</small></div></div>)}</div>
       <div className="quiz-result-actions"><button className="button-ghost" onClick={resetQuiz}><RotateCcw size={14} /> Change mission</button><button className="button-primary" onClick={startQuiz}>Play again <Rocket size={15} /></button></div>
@@ -791,13 +845,17 @@ function ChallengeZone({ addXp, progress }) {
   </div>;
 }
 
-function Flashcards({ addXp }) {
+function Flashcards({ claimReward, progress }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [known, setKnown] = useState([]);
+  const known = progress.knownFlashcards || [];
   const card = flashcards[index];
   function markKnown() {
-    if (!known.includes(card.front)) { setKnown((list) => [...list, card.front]); addXp(10, "flashcard"); }
+    if (!known.includes(card.front)) {
+      claimReward("flashcard:" + card.front, 10, "flashcard", (current) => ({
+        knownFlashcards: [...new Set([...(current.knownFlashcards || []), card.front])]
+      }));
+    }
     next();
   }
   function next() { setIndex((i) => (i + 1) % flashcards.length); setFlipped(false); }
@@ -807,7 +865,7 @@ function Flashcards({ addXp }) {
   </div>;
 }
 
-function FocusMode({ progress, addXp }) {
+function FocusMode({ progress, claimReward }) {
   const [duration, setDuration] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -817,12 +875,13 @@ function FocusMode({ progress, addXp }) {
     if (secondsLeft <= 0) {
       setRunning(false);
       setCompleted(true);
-      addXp(50, "focus");
+      const sessionNumber = (progress.focusSessions || 0) + 1;
+      claimReward("focus-session:" + sessionNumber, 50, "focus", null, { minutes: duration });
       return undefined;
     }
     const timer = window.setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => window.clearTimeout(timer);
-  }, [running, secondsLeft, addXp]);
+  }, [running, secondsLeft, claimReward, duration, progress.focusSessions]);
   const total = duration * 60;
   const percent = 1 - secondsLeft / total;
   const circumference = 2 * Math.PI * 104;
@@ -834,7 +893,14 @@ function FocusMode({ progress, addXp }) {
 
 function ProgressObservatory({ progress, setView }) {
   const skills = [{ name: "Physics", value: 68, color: "cyan" }, { name: "Mathematics", value: 54, color: "violet" }, { name: "Biology", value: 82, color: "green" }, { name: "Problem solving", value: 36, color: "orange" }];
-  const badges = [{ icon: Flame, title: "Streak keeper", desc: "7 days of curiosity", earned: true }, { icon: FlaskConical, title: "Lab explorer", desc: "Tried a simulation", earned: progress.experiments > 0 }, { icon: Brain, title: "Quick thinker", desc: "Complete a quiz", earned: progress.completedQuests > 8 }, { icon: BookOpen, title: "Knowledge seeker", desc: "Complete 5 lessons", earned: progress.lessonsCompleted >= 5 }];
+  const badges = [
+    { icon: Flame, title: "Streak keeper", desc: "Reach a 7-day streak", earned: progress.streak >= 7 },
+    { icon: FlaskConical, title: "Lab explorer", desc: "Save an experiment", earned: progress.experiments > 0 },
+    { icon: Brain, title: "Quick thinker", desc: "Complete a quiz", earned: progress.completedQuests > 0 },
+    { icon: BookOpen, title: "Knowledge seeker", desc: "Complete 5 lessons", earned: progress.lessonsCompleted >= 5 },
+    { icon: Orbit, title: "Solar voyager", desc: "Discover 4 planets", earned: (progress.visitedPlanets || []).length >= 4 },
+    { icon: Microscope, title: "Cell specialist", desc: "Explore all 5 organelles", earned: (progress.exploredOrganelles || []).length >= organelles.length }
+  ];
   return <div className="page-content"><PageIntro eyebrow="YOUR GROWTH, VISUALIZED" title="Look how far you've come." description="Learning isn't a race. Every experiment, question and revision is progress." action={<span className="path-level"><Activity size={15} /> LEARNER REPORT</span>} /><div className="progress-overview-grid"><div className="progress-total glass-card"><span className="eyebrow">TOTAL EXPERIENCE</span><div className="big-xp">{progress.xp.toLocaleString()} <small>XP</small></div><p>Every small learning action adds up. Keep collecting experience as you explore.</p><div className="xp-level-bar"><i style={{ width: Math.min(100, progress.xp % 1800 / 1800 * 100) + "%" }} /></div><div className="xp-level-foot"><span>LEVEL 04 · CURIOUS MIND</span><span>{Math.max(0, 1800 - progress.xp % 1800)} XP to next level</span></div></div><div className="progress-streak glass-card"><div className="streak-icon"><Flame size={25} fill="currentColor" /></div><span className="eyebrow">CURRENT STREAK</span><strong>{progress.streak} <small>days</small></strong><p>You've been showing up. Protect that learning habit.</p><div className="streak-week">{["M","T","W","T","F","S","S"].map((d,i)=><span className={i < Math.min(7, progress.streak) ? "active" : ""} key={i}>{i < Math.min(7, progress.streak) ? <Check size={12} /> : d}</span>)}</div></div></div>
     <div className="progress-detail-grid"><div className="mastery-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR KNOWLEDGE MAP</span><h2>Skills in bloom</h2></div><span className="mini-badge">4 SKILLS</span></div>{skills.map((skill) => <div className="mastery-item" key={skill.name}><div><span>{skill.name}</span><b>{skill.value}%</b></div><i className={"mastery-bar " + skill.color}><em style={{ width: skill.value + "%" }} /></i></div>)}</div><div className="achievements-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">MILESTONES & BADGES</span><h2>Your achievements</h2></div></div><div className="badge-grid">{badges.map((badge) => { const Icon = badge.icon; return <div className={"achievement-badge " + (badge.earned ? "earned" : "locked")} key={badge.title}><span><Icon size={19} /></span><strong>{badge.title}</strong><small>{badge.desc}</small>{!badge.earned && <i><LockKeyhole size={11} /></i>}</div>; })}</div></div></div><div className="progress-next glass-card"><div className="next-step-icon"><Sparkles size={19} /></div><div><span className="eyebrow">YOUR NEXT ADVENTURE</span><strong>Ready to strengthen your memory?</strong><small>Try a quick flashcard revision session and earn XP.</small></div><button className="button-secondary" onClick={() => setView("flashcards")}>Open memory garden <ArrowUpRight size={14} /></button></div></div>;
 }
@@ -869,6 +935,8 @@ function App() {
   const [learnerName, setLearnerName] = useState(() => window.localStorage.getItem("shikho-ai-name") || "Explorer");
   const [learnerLevel, setLearnerLevel] = useState(() => window.localStorage.getItem("shikho-ai-level") || "Class 9–10");
   const [toast, setToast] = useState("");
+  const rewardClaimRef = useRef(new Set(Object.keys(progress.claimedRewards || {})));
+  const toastTimerRef = useRef(null);
   useEffect(() => {
     window.history.replaceState({ ...(window.history.state || {}), shikhoView: view, shikhoDepth: Number(window.history.state?.shikhoDepth || 0) }, "", `#${view}`);
     const onPopState = (event) => {
@@ -889,18 +957,30 @@ function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const addXp = (amount, kind) => {
-    setProgress((current) => ({
-      ...current,
-      xp: current.xp + amount,
-      completedQuests: kind === "quest" ? current.completedQuests + 1 : current.completedQuests,
-      experiments: kind === "experiment" ? current.experiments + 1 : current.experiments,
-      focusMinutes: kind === "focus" ? current.focusMinutes + 25 : current.focusMinutes,
-      mastered: kind === "math" ? Math.min(20, current.mastered + 1) : current.mastered
-    }));
+  const claimReward = useCallback((key, amount, kind, update, details = {}) => {
+    if (rewardClaimRef.current.has(key)) return false;
+    rewardClaimRef.current.add(key);
+    setProgress((current) => {
+      if (current.claimedRewards?.[key]) return current;
+      const patch = typeof update === "function" ? update(current) : (update || {});
+      return {
+        ...current,
+        ...patch,
+        claimedRewards: { ...(current.claimedRewards || {}), [key]: true },
+        xp: current.xp + amount,
+        completedQuests: kind === "quest" ? current.completedQuests + 1 : current.completedQuests,
+        experiments: kind === "experiment" ? current.experiments + 1 : current.experiments,
+        lessonsCompleted: kind === "lesson" ? current.lessonsCompleted + 1 : current.lessonsCompleted,
+        focusMinutes: kind === "focus" ? current.focusMinutes + Math.max(0, Number(details.minutes) || 0) : current.focusMinutes,
+        focusSessions: kind === "focus" ? (current.focusSessions || 0) + 1 : (current.focusSessions || 0),
+        mastered: kind === "math" ? Math.min(20, current.mastered + 1) : current.mastered
+      };
+    });
     setToast("+" + amount + " XP added to your journey");
-    window.setTimeout(() => setToast(""), 2600);
-  };
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
+    return true;
+  }, []);
   function finishOnboarding(name, level) {
     setLearnerName(name); setLearnerLevel(level); setOnboarding(false);
     window.localStorage.setItem("shikho-ai-onboarded", "yes"); window.localStorage.setItem("shikho-ai-name", name); window.localStorage.setItem("shikho-ai-level", level);
@@ -909,16 +989,16 @@ function App() {
   const page = useMemo(() => {
     if (view === "dashboard") return <Dashboard setView={navigateTo} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
     if (view === "learning") return <LearningPath setView={navigateTo} searchQuery={searchQuery} learnerLevel={learnerLevel} />;
-    if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={navigateTo} /><ChallengeZone addXp={addXp} progress={progress} /></>;
-    if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={navigateTo} /><Flashcards addXp={addXp} /></>;
+    if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={navigateTo} /><ChallengeZone claimReward={claimReward} progress={progress} /></>;
+    if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={navigateTo} /><Flashcards claimReward={claimReward} progress={progress} /></>;
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={navigateTo} /><MentorRoom /></>;
-    if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={navigateTo} /><ScienceLab addXp={addXp} progress={progress} /></>;
-    if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={navigateTo} /><BiologyLab addXp={addXp} /></>;
-    if (view === "chemistry") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><SubjectLanding subject="chemistry" addXp={addXp} /></>;
-    if (view === "english") return <><ZoneHeader zone={destinations[7]} setView={navigateTo} /><SubjectLanding subject="english" addXp={addXp} /></>;
-    if (view === "planetarium") return <><ZoneHeader zone={destinations[8]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
-    if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={navigateTo} /><MathArena addXp={addXp} /></>;
-    if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={navigateTo} /><FocusMode progress={progress} addXp={addXp} /></>;
+    if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={navigateTo} /><ScienceLab claimReward={claimReward} progress={progress} /></>;
+    if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={navigateTo} /><BiologyLab claimReward={claimReward} progress={progress} /></>;
+    if (view === "chemistry") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><SubjectLanding subject="chemistry" claimReward={claimReward} progress={progress} /></>;
+    if (view === "english") return <><ZoneHeader zone={destinations[7]} setView={navigateTo} /><SubjectLanding subject="english" claimReward={claimReward} progress={progress} /></>;
+    if (view === "planetarium") return <><ZoneHeader zone={destinations[8]} setView={navigateTo} /><Planetarium claimReward={claimReward} progress={progress} setView={navigateTo} /></>;
+    if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={navigateTo} /><MathArena claimReward={claimReward} progress={progress} /></>;
+    if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={navigateTo} /><FocusMode progress={progress} claimReward={claimReward} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={navigateTo} />;
     return <Dashboard setView={navigateTo} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
   }, [view, progress, searchQuery, learnerName, learnerLevel]);
