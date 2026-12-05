@@ -338,3 +338,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 @media(prefers-reduced-motion:reduce){
   .welcome-hero:before,.welcome-hero:after,.hero-planet,.hero-planet-ring,.hero-satellite,.scene-nebula,.scene-aurora,.star-layer,.scene-starfield,.scene-shooting-star,.orbit,.core-planet,.core-ring,.core-halo,.pulse-dot{animation:none!important}
 }
+
+
+/* Final polish: layered mission crystal and distinct planetary orbit */
+.hero-planet-ring.ring-b{animation:hero-ring-turn-b 29s linear infinite}
+@keyframes hero-ring-turn-b{from{transform:rotate(58deg)}to{transform:rotate(418deg)}}
+.mission-feature{background:radial-gradient(ellipse at 50% 25%,rgba(143,112,238,.13),transparent 58%),linear-gradient(145deg,rgba(21,27,57,.92),rgba(12,20,42,.92));border:1px solid rgba(165,151,244,.16);box-shadow:inset 0 1px rgba(255,255,255,.045),0 16px 35px rgba(0,0,0,.13)}
+.mission-art{height:102px;perspective:650px}
+.mission-art-orbit{transform-style:preserve-3d;animation:mission-orbit-a 19s linear infinite}
+.mission-art-orbit.orbit-b{animation:mission-orbit-b 25s linear infinite}
+.mission-crystal{transform:translateZ(24px);animation:crystal-float 4s ease-in-out infinite,crystal-turn 12s linear infinite}
+@keyframes mission-orbit-a{from{transform:rotate(-24deg) rotateY(0deg)}to{transform:rotate(-24deg) rotateY(360deg)}}
+@keyframes mission-orbit-b{from{transform:rotate(56deg) rotateX(0deg)}to{transform:rotate(56deg) rotateX(360deg)}}
+@keyframes crystal-turn{0%,100%{transform:translateZ(24px) rotateY(-12deg)}50%{transform:translateZ(24px) rotateY(12deg)}}
+.continue-card,.subject-card{transform-style:preserve-3d;transition:border-color .25s,box-shadow .25s,background .25s}
+.continue-card:hover,.subject-card:hover{border-color:rgba(173,157,255,.35);box-shadow:0 18px 38px rgba(0,0,0,.2),0 0 24px rgba(128,111,222,.08)}
+@media(prefers-reduced-motion:reduce){.mission-art-orbit,.mission-crystal{animation:none!important}}
