@@ -17,6 +17,7 @@ This repository contains a **frontend prototype** built with React and Vite.
 
 - **Animated learning universe:** interactive subject portals, floating planets, orbital effects, and responsive navigation.
 - **Science Lab:** adjustable force and mass controls with a live Newton's second-law calculation and animated object movement.
+- **Biology Cell Lab:** an interactive animal-cell model with selectable organelles, explanations, analogies, and exploration rewards.
 - **Math Arena:** multi-question practice with answer validation, worked explanations, and a score summary.
 - **Alo study companion:** Bangla/English language toggle, topic-specific sample explanations, quick prompts, and chat-style interaction.
 - **Daily quests:** a mixed-subject knowledge check with feedback and demo XP rewards.
