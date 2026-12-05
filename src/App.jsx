@@ -431,7 +431,6 @@ function Planetarium({ addXp, setView }) {
       </div>
       <div className="planetarium-intro-actions">
         <div className="planetarium-intro-badge"><Orbit size={18} /><span>{visited.length} / {PLANETS.length}<small>WORLDS EXPLORED</small></span></div>
-        <button type="button" className="planetarium-back" onClick={() => setView("dashboard")}><ArrowLeft size={14} /> Back to galaxy</button>
       </div>
     </div>
 
@@ -443,6 +442,9 @@ function Planetarium({ addXp, setView }) {
         </div>
         <div className="planet-selector" aria-label="Choose a planet">
           {PLANETS.map((planet) => <button key={planet.id} type="button" className={selectedId === planet.id ? "active" : ""} style={{ "--planet-color": planet.color }} aria-pressed={selectedId === planet.id} onClick={() => visitPlanet(planet.id)}><span />{planet.name}{visited.includes(planet.id) && <Check size={12} />}</button>)}
+        </div>
+        <div className="planetarium-return-row">
+          <button type="button" className="planetarium-back" onClick={() => setView("dashboard")}><ArrowLeft size={15} /> Back to Galaxy</button>
         </div>
         <div className="planetarium-stage">
           <div className="planetarium-stage-glow" />
