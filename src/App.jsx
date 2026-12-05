@@ -23,9 +23,11 @@ const destinations = [
 ];
 
 const lessons = [
-  { id: 1, subject: "Physics", title: "Newton's Laws of Motion", chapter: "Force, mass & acceleration", progress: 68, duration: "12 min", icon: "⚛", color: "cyan", zone: "science", level: "CLASS 9–10" },
-  { id: 2, subject: "Mathematics", title: "Algebra: Find the Unknown", chapter: "Linear equations made simple", progress: 42, duration: "10 min", icon: "π", color: "violet", zone: "math", level: "CLASS 9–10" },
-  { id: 3, subject: "Biology", title: "Inside the Living Cell", chapter: "Cell structure & organelles", progress: 0, duration: "15 min", icon: "🧬", color: "green", zone: "biology", level: "CLASS 9–10" }
+  { id: 1, subject: "Physics", title: "Newton's Laws of Motion", chapter: "Force, mass & acceleration", progress: 0, duration: "12 min", icon: "⚛", color: "cyan", zone: "science", level: "CLASS 9–10" },
+  { id: 2, subject: "Mathematics", title: "Algebra: Find the Unknown", chapter: "Linear equations made simple", progress: 0, duration: "10 min", icon: "π", color: "violet", zone: "math", level: "CLASS 9–10" },
+  { id: 3, subject: "Biology", title: "Inside the Living Cell", chapter: "Cell structure & organelles", progress: 0, duration: "15 min", icon: "🧬", color: "green", zone: "biology", level: "CLASS 9–10" },
+  { id: 4, subject: "Chemistry", title: "Atoms, Bonds & Reactions", chapter: "Explore the building blocks of matter", progress: 0, duration: "39 min", icon: "⚗", color: "orange", zone: "chemistry", level: "CLASS 9–10" },
+  { id: 5, subject: "English", title: "Words, Grammar & Meaning", chapter: "Build confidence through practice", progress: 0, duration: "38 min", icon: "Aa", color: "cyan", zone: "english", level: "CLASS 9–10" }
 ];
 
 const quizQuestions = [
@@ -249,13 +251,26 @@ function WorldMap({ setView }) {
 }
 function MissionCard({ setView, progress }) {
   const missionDate = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(new Date()).toUpperCase();
+  const completedTopics = progress.completedTopics || {};
+  const missions = [
+    { view: "science", category: "PHYSICS · MOTION LAB", title: "Force of nature", description: "Change force and mass in a live experiment. Discover how they affect acceleration.", done: Boolean(progress.claimedRewards?.["experiment:newton-second-law"]), progressLabel: progress.claimedRewards?.["experiment:newton-second-law"] ? "Experiment saved" : "Experiment not completed yet", reward: "20 XP", duration: "8 min", level: "Beginner" },
+    { view: "biology", category: "BIOLOGY · CELL EXPLORER", title: "Tour a living cell", description: "Explore the organelles and discover how each tiny structure keeps a cell working.", done: (progress.exploredOrganelles || []).length >= organelles.length, progressLabel: (progress.exploredOrganelles || []).length + " / " + organelles.length + " organelles explored", reward: "UP TO 45 XP", duration: "5 discoveries", level: "Explorer" },
+    { view: "chemistry", category: "CHEMISTRY · MATTER", title: "Build your chemistry basics", description: "Explore atoms, chemical bonds, acids and bases, and patterns in the periodic table.", done: (completedTopics.chemistry || []).length >= 4, progressLabel: (completedTopics.chemistry || []).length + " / 4 lessons completed", reward: "UP TO 40 XP", duration: "4 lessons", level: "Foundation" },
+    { view: "english", category: "ENGLISH · COMMUNICATION", title: "Find your words", description: "Strengthen vocabulary, grammar, reading comprehension and clear writing.", done: (completedTopics.english || []).length >= 4, progressLabel: (completedTopics.english || []).length + " / 4 lessons completed", reward: "UP TO 40 XP", duration: "4 lessons", level: "Foundation" },
+    { view: "planetarium", category: "ASTRONOMY · SOLAR SYSTEM", title: "Explore new worlds", description: "Travel through the eight planets and discover the science behind our solar system.", done: (progress.visitedPlanets || []).length >= PLANETS.length, progressLabel: (progress.visitedPlanets || []).length + " / " + PLANETS.length + " planets discovered", reward: "UP TO 105 XP", duration: "8 worlds", level: "Explorer" },
+    { view: "challenge", category: "QUIZ GALAXY · KNOWLEDGE ARENA", title: "Test your knowledge", description: "Take a timed challenge, use smart hints and see which topics deserve another look.", done: progress.completedQuests > 8, progressLabel: Math.max(0, progress.completedQuests - 8) + " challenges completed", reward: "DAILY XP", duration: "5 questions", level: "Challenger" }
+  ];
+  const mission = missions.find((item) => !item.done) || {
+    view: "learning", category: "UNIVERSE EXPLORER", title: "Every discovery counts", description: "You've completed the featured missions. Choose another learning world and keep exploring.", done: false, progressLabel: "All featured missions completed", reward: "NEW WORLDS AWAIT", duration: "Your pace", level: "Explorer"
+  };
   return (
     <motion.div className="mission-feature glass-card" whileHover={{ y: -3 }} transition={{ duration: .2 }}>
-      <div className="mission-top"><span className="mission-label"><i /> DAILY MISSION</span><span className="mission-date">TODAY · {missionDate}</span></div>
+      <div className="mission-top"><span className="mission-label"><i /> NEXT RECOMMENDED MISSION</span><span className="mission-date">TODAY · {missionDate}</span></div>
       <div className="mission-art"><div className="mission-art-orbit orbit-a" /><div className="mission-art-orbit orbit-b" /><div className="mission-crystal"><Sparkles size={39} /></div><span className="mission-star star-1">✦</span><span className="mission-star star-2">✧</span><span className="mission-star star-3">·</span></div>
-      <span className="mission-category">PHYSICS · CLASS 9–10</span><h3>Force of nature</h3><p>Discover how force changes the motion of an object through a hands-on experiment.</p>
-      <div className="mission-rewards"><span><Zap size={13} /> 120 XP</span><span><Clock3 size={13} /> 8 min</span><span><Star size={13} /> Beginner</span></div>
-      <button className="button-primary mission-cta" onClick={() => setView("science")}>Start mission <ArrowRight size={16} /></button>
+      <span className="mission-category">{mission.category}</span><h3>{mission.title}</h3><p>{mission.description}</p>
+      <div className="mission-progress-copy">{mission.progressLabel}</div>
+      <div className="mission-rewards"><span><Zap size={13} /> {mission.reward}</span><span><Clock3 size={13} /> {mission.duration}</span><span><Star size={13} /> {mission.level}</span></div>
+      <button className="button-primary mission-cta" onClick={() => setView(mission.view)}>Start mission <ArrowRight size={16} /></button>
     </motion.div>
   );
 }
@@ -270,8 +285,17 @@ function ContinueCard({ lesson, setView }) {
   );
 }
 
+function getLessonProgress(lesson, progress) {
+  if (lesson.zone === "science") return progress.claimedRewards?.["experiment:newton-second-law"] ? 100 : 0;
+  if (lesson.zone === "math") return Math.min(100, Math.round(((progress.mastered || 0) / 20) * 100));
+  if (lesson.zone === "biology") return Math.round(((progress.exploredOrganelles || []).length / organelles.length) * 100);
+  if (lesson.zone === "chemistry") return Math.round(((progress.completedTopics?.chemistry || []).length / (subjectModules.chemistry?.topics.length || 4)) * 100);
+  if (lesson.zone === "english") return Math.round(((progress.completedTopics?.english || []).length / (subjectModules.english?.topics.length || 4)) * 100);
+  return 0;
+}
+
 function Dashboard({ setView, progress, searchQuery, learnerName }) {
-  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
+  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase())).map((lesson) => ({ ...lesson, progress: getLessonProgress(lesson, progress) }));
   return (
     <motion.div className="page-content" initial={{ opacity: 0, y: 18, scale: .985, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, scale: .99, filter: "blur(6px)" }} transition={{ duration: .48, ease: [.22, 1, .36, 1] }}>
       <section className="welcome-hero">
@@ -286,20 +310,22 @@ function Dashboard({ setView, progress, searchQuery, learnerName }) {
       </section>
       <section className="dashboard-main-grid">
         <div className="universe-column"><div className="section-title-row"><div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div><button className="section-link" onClick={() => setView("learning")}>All worlds <ArrowUpRight size={14} /></button></div><WorldMap setView={setView} /></div>
-        <div className="dashboard-side"><MissionCard setView={setView} progress={progress} /><div className="weekly-focus glass-card"><div className="section-title-row compact"><div><span className="eyebrow">YOUR ACTIVITY</span><h3>Weekly focus</h3></div><span className="mini-badge">THIS WEEK</span></div><div className="weekly-chart">{[{d:"M",h:35},{d:"T",h:58},{d:"W",h:43},{d:"T",h:80},{d:"F",h:62},{d:"S",h:94},{d:"S",h:26}].map((day, i) => <div className="weekly-day" key={i}><div className="weekly-track"><motion.span className={i === 5 ? "weekly-fill today" : "weekly-fill"} initial={{ height: 0 }} animate={{ height: day.h + "%" }} transition={{ delay: .2 + i * .07, duration: .6 }} /></div><small>{day.d}</small></div>)}</div><div className="weekly-foot"><span><b>4.5 hrs</b> this week</span><span className="positive">+18% <ArrowUpRight size={12} /></span></div></div></div>
+        <div className="dashboard-side"><MissionCard setView={setView} progress={progress} /><div className="weekly-focus glass-card"><div className="section-title-row compact"><div><span className="eyebrow">YOUR ACTIVITY</span><h3>Learning snapshot</h3></div><span className="mini-badge">ALL TIME</span></div><div className="dashboard-activity-list"><div><span>Focused study</span><strong>{Math.floor(progress.focusMinutes / 60)}h {progress.focusMinutes % 60}m</strong></div><div><span>Quizzes completed</span><strong>{Math.max(0, progress.completedQuests - 8)}</strong></div><div><span>Planets discovered</span><strong>{(progress.visitedPlanets || []).length} / {PLANETS.length}</strong></div><div><span>Flashcards mastered</span><strong>{(progress.knownFlashcards || []).length} / {flashcards.length}</strong></div></div><div className="weekly-foot"><span><b>{progress.lessonsCompleted}</b> lessons completed</span><span className="positive">{progress.focusSessions || 0} focus sessions</span></div></div></div>
       </section>
       <section className="continue-section"><div className="section-title-row"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><button className="section-link" onClick={() => setView("learning")}>View all lessons <ArrowRight size={14} /></button></div><div className="continue-list">{filtered.length ? filtered.slice(0, 3).map((lesson) => <ContinueCard key={lesson.id} lesson={lesson} setView={setView} />) : <div className="empty-search glass-card"><Search size={18} /><span>No lessons found for "{searchQuery}"</span></div>}</div></section>
     </motion.div>
   );
 }
 
-function LearningPath({ setView, searchQuery, learnerLevel }) {
-  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
+function LearningPath({ setView, searchQuery, learnerLevel, progress }) {
+  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase())).map((lesson) => ({ ...lesson, progress: getLessonProgress(lesson, progress) }));
+  const overallProgress = Math.round(lessons.reduce((total, lesson) => total + getLessonProgress(lesson, progress), 0) / lessons.length);
+  const milestonesDone = Math.min(6, Math.floor((progress.lessonsCompleted || 0) / 2));
   return <motion.div className="page-content" initial={{ opacity: 0, y: 18, scale: .985, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, scale: .99, filter: "blur(6px)" }} transition={{ duration: .48, ease: [.22, 1, .36, 1] }}>
     <PageIntro eyebrow="YOUR PERSONAL ROADMAP" title="A path built around curiosity." description="Small lessons, hands-on practice, and clear milestones. Progress at your own pace." action={<span className="path-level"><GraduationCap size={16} /> {learnerLevel.toUpperCase()} · FOUNDATION</span>} />
-    <div className="path-overview glass-card"><div className="path-overview-icon"><BookOpen size={21} /></div><div><span className="eyebrow">YOUR LEARNING PATH</span><strong>Foundations of Science & Mathematics</strong><small>3 subjects · 12 modules · 36 short lessons</small></div><div className="path-overview-progress"><ProgressRing value={56} size={58} /><small>Overall progress</small></div></div>
+    <div className="path-overview glass-card"><div className="path-overview-icon"><BookOpen size={21} /></div><div><span className="eyebrow">YOUR LEARNING PATH</span><strong>Foundations across five learning worlds</strong><small>5 subjects · 17 interactive modules · learn at your own pace</small></div><div className="path-overview-progress"><ProgressRing value={overallProgress} size={58} /><small>Overall progress</small></div></div>
     <div className="subject-grid">{filtered.map((lesson, index) => <motion.button className={"subject-card glass-card " + lesson.color} key={lesson.id} onClick={() => setView(lesson.zone)} whileHover={{ y: -5 }} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .08 }}><div className="subject-card-top"><span className="subject-icon">{lesson.icon}</span><span className="subject-level">{lesson.level}</span></div><span className="eyebrow">{lesson.subject.toUpperCase()}</span><h3>{lesson.title}</h3><p>{lesson.chapter}. Learn with guided examples and interactive practice.</p><div className="subject-card-progress"><div><span>YOUR PROGRESS</span><b>{lesson.progress}%</b></div><i><em style={{ width: lesson.progress + "%" }} /></i></div><div className="subject-card-foot"><span><Clock3 size={13} /> {lesson.duration}</span><span>{lesson.progress ? "Continue lesson" : "Start lesson"} <ArrowUpRight size={14} /></span></div></motion.button>)}</div>
-    <div className="path-milestones glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR NEXT MILESTONES</span><h2>Every step unlocks a new skill.</h2></div><span className="mini-badge">3 OF 6 COMPLETE</span></div><div className="milestone-track">{["Explore", "Understand", "Practice", "Apply", "Master", "Teach"].map((step, i) => <div className={"milestone " + (i < 3 ? "done" : i === 3 ? "current" : "")} key={step}><span>{i < 3 ? <Check size={13} /> : i + 1}</span><small>{step}</small></div>)}</div></div>
+    <div className="path-milestones glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR NEXT MILESTONES</span><h2>Every step unlocks a new skill.</h2></div><span className="mini-badge">{milestonesDone} OF 6 COMPLETE</span></div><div className="milestone-track">{["Explore", "Understand", "Practice", "Apply", "Master", "Teach"].map((step, i) => <div className={"milestone " + (i < milestonesDone ? "done" : i === milestonesDone ? "current" : "")} key={step}><span>{i < milestonesDone ? <Check size={13} /> : i + 1}</span><small>{step}</small></div>)}</div></div>
   </motion.div>;
 }
 
@@ -892,7 +918,13 @@ function FocusMode({ progress, claimReward }) {
 }
 
 function ProgressObservatory({ progress, setView }) {
-  const skills = [{ name: "Physics", value: 68, color: "cyan" }, { name: "Mathematics", value: 54, color: "violet" }, { name: "Biology", value: 82, color: "green" }, { name: "Problem solving", value: 36, color: "orange" }];
+  const skills = [
+    { name: "Physics", value: progress.claimedRewards?.["experiment:newton-second-law"] ? 100 : 0, color: "cyan" },
+    { name: "Mathematics", value: Math.min(100, Math.round(((progress.mastered || 0) / 20) * 100)), color: "violet" },
+    { name: "Biology", value: Math.round(((progress.exploredOrganelles || []).length / organelles.length) * 100), color: "green" },
+    { name: "Chemistry", value: Math.round(((progress.completedTopics?.chemistry || []).length / 4) * 100), color: "orange" },
+    { name: "English", value: Math.round(((progress.completedTopics?.english || []).length / 4) * 100), color: "cyan" }
+  ];
   const badges = [
     { icon: Flame, title: "Streak keeper", desc: "Reach a 7-day streak", earned: progress.streak >= 7 },
     { icon: FlaskConical, title: "Lab explorer", desc: "Save an experiment", earned: progress.experiments > 0 },
@@ -901,8 +933,8 @@ function ProgressObservatory({ progress, setView }) {
     { icon: Orbit, title: "Solar voyager", desc: "Discover 4 planets", earned: (progress.visitedPlanets || []).length >= 4 },
     { icon: Microscope, title: "Cell specialist", desc: "Explore all 5 organelles", earned: (progress.exploredOrganelles || []).length >= organelles.length }
   ];
-  return <div className="page-content"><PageIntro eyebrow="YOUR GROWTH, VISUALIZED" title="Look how far you've come." description="Learning isn't a race. Every experiment, question and revision is progress." action={<span className="path-level"><Activity size={15} /> LEARNER REPORT</span>} /><div className="progress-overview-grid"><div className="progress-total glass-card"><span className="eyebrow">TOTAL EXPERIENCE</span><div className="big-xp">{progress.xp.toLocaleString()} <small>XP</small></div><p>Every small learning action adds up. Keep collecting experience as you explore.</p><div className="xp-level-bar"><i style={{ width: Math.min(100, progress.xp % 1800 / 1800 * 100) + "%" }} /></div><div className="xp-level-foot"><span>LEVEL 04 · CURIOUS MIND</span><span>{Math.max(0, 1800 - progress.xp % 1800)} XP to next level</span></div></div><div className="progress-streak glass-card"><div className="streak-icon"><Flame size={25} fill="currentColor" /></div><span className="eyebrow">CURRENT STREAK</span><strong>{progress.streak} <small>days</small></strong><p>You've been showing up. Protect that learning habit.</p><div className="streak-week">{["M","T","W","T","F","S","S"].map((d,i)=><span className={i < Math.min(7, progress.streak) ? "active" : ""} key={i}>{i < Math.min(7, progress.streak) ? <Check size={12} /> : d}</span>)}</div></div></div>
-    <div className="progress-detail-grid"><div className="mastery-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR KNOWLEDGE MAP</span><h2>Skills in bloom</h2></div><span className="mini-badge">4 SKILLS</span></div>{skills.map((skill) => <div className="mastery-item" key={skill.name}><div><span>{skill.name}</span><b>{skill.value}%</b></div><i className={"mastery-bar " + skill.color}><em style={{ width: skill.value + "%" }} /></i></div>)}</div><div className="achievements-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">MILESTONES & BADGES</span><h2>Your achievements</h2></div></div><div className="badge-grid">{badges.map((badge) => { const Icon = badge.icon; return <div className={"achievement-badge " + (badge.earned ? "earned" : "locked")} key={badge.title}><span><Icon size={19} /></span><strong>{badge.title}</strong><small>{badge.desc}</small>{!badge.earned && <i><LockKeyhole size={11} /></i>}</div>; })}</div></div></div><div className="progress-next glass-card"><div className="next-step-icon"><Sparkles size={19} /></div><div><span className="eyebrow">YOUR NEXT ADVENTURE</span><strong>Ready to strengthen your memory?</strong><small>Try a quick flashcard revision session and earn XP.</small></div><button className="button-secondary" onClick={() => setView("flashcards")}>Open memory garden <ArrowUpRight size={14} /></button></div></div>;
+  return <div className="page-content"><PageIntro eyebrow="YOUR GROWTH, VISUALIZED" title="Look how far you've come." description="Track real lesson, experiment and exploration milestones across your learning worlds." action={<span className="path-level"><Activity size={15} /> LEARNER REPORT</span>} /><div className="progress-overview-grid"><div className="progress-total glass-card"><span className="eyebrow">TOTAL EXPERIENCE</span><div className="big-xp">{progress.xp.toLocaleString()} <small>XP</small></div><p>Every small learning action adds up. Keep collecting experience as you explore.</p><div className="xp-level-bar"><i style={{ width: Math.min(100, progress.xp % 1800 / 1800 * 100) + "%" }} /></div><div className="xp-level-foot"><span>LEVEL 04 · CURIOUS MIND</span><span>{Math.max(0, 1800 - progress.xp % 1800)} XP to next level</span></div></div><div className="progress-streak glass-card"><div className="streak-icon"><Flame size={25} fill="currentColor" /></div><span className="eyebrow">CURRENT STREAK</span><strong>{progress.streak} <small>days</small></strong><p>You've been showing up. Protect that learning habit.</p><div className="streak-week">{["M","T","W","T","F","S","S"].map((d,i)=><span className={i < Math.min(7, progress.streak) ? "active" : ""} key={i}>{i < Math.min(7, progress.streak) ? <Check size={12} /> : d}</span>)}</div></div></div>
+    <div className="progress-detail-grid"><div className="mastery-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR KNOWLEDGE MAP</span><h2>Skills in bloom</h2></div><span className="mini-badge">5 WORLDS</span></div>{skills.map((skill) => <div className="mastery-item" key={skill.name}><div><span>{skill.name}</span><b>{skill.value}%</b></div><i className={"mastery-bar " + skill.color}><em style={{ width: skill.value + "%" }} /></i></div>)}</div><div className="achievements-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">MILESTONES & BADGES</span><h2>Your achievements</h2></div></div><div className="badge-grid">{badges.map((badge) => { const Icon = badge.icon; return <div className={"achievement-badge " + (badge.earned ? "earned" : "locked")} key={badge.title}><span><Icon size={19} /></span><strong>{badge.title}</strong><small>{badge.desc}</small>{!badge.earned && <i><LockKeyhole size={11} /></i>}</div>; })}</div></div></div><div className="progress-next glass-card"><div className="next-step-icon"><Sparkles size={19} /></div><div><span className="eyebrow">YOUR NEXT ADVENTURE</span><strong>Ready to strengthen your memory?</strong><small>Try a quick flashcard revision session and earn XP.</small></div><button className="button-secondary" onClick={() => setView("flashcards")}>Open memory garden <ArrowUpRight size={14} /></button></div></div>;
 }
 
 function Onboarding({ onFinish }) {
@@ -988,7 +1020,7 @@ function App() {
   const zone = destinations.find((item) => item.id === view);
   const page = useMemo(() => {
     if (view === "dashboard") return <Dashboard setView={navigateTo} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
-    if (view === "learning") return <LearningPath setView={navigateTo} searchQuery={searchQuery} learnerLevel={learnerLevel} />;
+    if (view === "learning") return <LearningPath setView={navigateTo} searchQuery={searchQuery} learnerLevel={learnerLevel} progress={progress} />;
     if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={navigateTo} /><ChallengeZone claimReward={claimReward} progress={progress} /></>;
     if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={navigateTo} /><Flashcards claimReward={claimReward} progress={progress} /></>;
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={navigateTo} /><MentorRoom /></>;
