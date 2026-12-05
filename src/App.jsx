@@ -57,9 +57,17 @@ const initialProgress = {
 function readProgress() {
   try {
     const saved = window.localStorage.getItem("shikho-ai-progress-v2");
-    return saved ? { ...initialProgress, ...JSON.parse(saved) } : initialProgress;
+    const current = saved ? { ...initialProgress, ...JSON.parse(saved) } : { ...initialProgress };
+    const today = new Date().toDateString();
+    if (current.lastVisit !== today) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      current.streak = current.lastVisit === yesterday.toDateString() ? current.streak + 1 : 1;
+      current.lastVisit = today;
+    }
+    return current;
   } catch {
-    return initialProgress;
+    return { ...initialProgress };
   }
 }
 
@@ -450,7 +458,7 @@ function App() {
     if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={setView} /><FocusMode progress={progress} addXp={addXp} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
     return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
-  }, [view, progress, searchQuery]);
+  }, [view, progress, searchQuery, learnerName, learnerLevel]);
   return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} learnerName={learnerName} learnerLevel={learnerLevel} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} learnerName={learnerName} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
     <AnimatePresence>{onboarding && <Onboarding onFinish={finishOnboarding} />}</AnimatePresence><AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><CheckCircle2 size={16} /> {toast}</motion.div>}</AnimatePresence>
   </div>;
