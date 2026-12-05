@@ -65,6 +65,70 @@ export const PLANETS = [
     texture: "saturn",
     fact: "Saturn's rings are made mostly of countless pieces of ice and rocky material. The planet is less dense than water, although it is far too large to float in an ocean.",
     mission: "Investigate what Saturn's rings are made of and how they stay in orbit."
+  },
+  {
+    id: "venus",
+    name: "Venus",
+    subtitle: "The cloud-covered world",
+    type: "TERRESTRIAL PLANET",
+    distance: "108.2 million km",
+    year: "225 Earth days",
+    color: "#e8c58e",
+    radius: 0.62,
+    orbit: 2.8,
+    speed: 0.27,
+    phase: 3.7,
+    texture: "venus",
+    fact: "Venus has a thick atmosphere rich in carbon dioxide. Its powerful greenhouse effect makes it the hottest planet in our Solar System.",
+    mission: "Discover why Venus is hotter than Mercury."
+  },
+  {
+    id: "mars",
+    name: "Mars",
+    subtitle: "The red planet",
+    type: "TERRESTRIAL PLANET",
+    distance: "227.9 million km",
+    year: "687 Earth days",
+    color: "#d97859",
+    radius: 0.56,
+    orbit: 4.05,
+    speed: 0.16,
+    phase: 1.15,
+    texture: "mars",
+    fact: "Mars is a cold desert world with a thin atmosphere. It has the largest volcano known in the Solar System, Olympus Mons.",
+    mission: "Explore the clues that suggest water once flowed on Mars."
+  },
+  {
+    id: "uranus",
+    name: "Uranus",
+    subtitle: "The tilted ice giant",
+    type: "ICE GIANT",
+    distance: "2.87 billion km",
+    year: "84 Earth years",
+    color: "#8ed8dc",
+    radius: 0.78,
+    orbit: 7.35,
+    speed: 0.045,
+    phase: 2.8,
+    texture: "uranus",
+    fact: "Uranus rotates on its side, giving it extreme seasons. Its blue-green color comes from methane in its atmosphere.",
+    mission: "Find out what makes Uranus rotate so differently."
+  },
+  {
+    id: "neptune",
+    name: "Neptune",
+    subtitle: "The distant blue world",
+    type: "ICE GIANT",
+    distance: "4.5 billion km",
+    year: "165 Earth years",
+    color: "#527fe0",
+    radius: 0.76,
+    orbit: 8.45,
+    speed: 0.032,
+    phase: 5.1,
+    texture: "neptune",
+    fact: "Neptune is the most distant planet from the Sun. It has supersonic winds and a deep blue atmosphere.",
+    mission: "Investigate how Neptune can have such powerful winds."
   }
 ];
 
@@ -77,7 +141,11 @@ function makePlanetTexture(kind) {
     craters: ["#9d8e83", "#d0b9a2", "#6d625d", "#b9a89b"],
     earth: ["#125a9b", "#2d8eae", "#68aa72", "#c5b879"],
     bands: ["#b47d57", "#e3bd91", "#7e5748", "#d5a879"],
-    saturn: ["#b88f5f", "#e6c99a", "#8f6d50", "#d5b27f"]
+    saturn: ["#b88f5f", "#e6c99a", "#8f6d50", "#d5b27f"],
+    venus: ["#b88d61", "#f0d6a3", "#9d7655", "#d9b783"],
+    mars: ["#9b4936", "#d97859", "#6f3029", "#c77a5d"],
+    uranus: ["#4d9fae", "#a2e3df", "#3e7f9a", "#82c9d0"],
+    neptune: ["#244baf", "#527fe0", "#182f80", "#3e69c9"]
   };
   const colors = palettes[kind] || palettes.earth;
   const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -203,8 +271,8 @@ function addStars(scene, count = 1300) {
 
 function addOrbit(scene, radius) {
   const points = [];
-  for (let i = 0; i < 180; i += 1) {
-    const angle = (i / 180) * Math.PI * 2;
+  for (let i = 0; i < 72; i += 1) {
+    const angle = (i / 72) * Math.PI * 2;
     points.push(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
   }
   const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -243,21 +311,21 @@ export default function PlanetariumScene({
     let height = mount.clientHeight || (compact ? 220 : 380);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(compact ? 42 : 43, width / height, 0.1, 100);
-    camera.position.set(0, compact ? 0.2 : 9.4, compact ? 4.8 : 13.4);
+    camera.position.set(0, compact ? 0.2 : 10.5, compact ? 4.8 : 18);
     camera.lookAt(0, 0, 0);
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: false,
         powerPreference: "low-power"
       });
     } catch {
       mount.classList.add("webgl-unavailable");
       return () => mount.classList.remove("webgl-unavailable");
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -275,7 +343,7 @@ export default function PlanetariumScene({
     const rimLight = new THREE.PointLight(0x668cff, 24, 25);
     rimLight.position.set(4, -2, -5);
     scene.add(rimLight);
-    addStars(scene, compact ? 420 : 1500);
+    addStars(scene, compact ? 120 : 520);
 
     const planetMeshes = [];
     const planetNodes = [];
@@ -291,11 +359,11 @@ export default function PlanetariumScene({
         emissive: new THREE.Color(0x102b52),
         emissiveIntensity: 0.18
       });
-      compactPlanet = new THREE.Mesh(new THREE.SphereGeometry(1.12, 64, 64), earthMaterial);
+      compactPlanet = new THREE.Mesh(new THREE.SphereGeometry(1.12, 28, 28), earthMaterial);
       scene.add(compactPlanet);
 
       const atmosphere = new THREE.Mesh(
-        new THREE.SphereGeometry(1.18, 48, 48),
+        new THREE.SphereGeometry(1.18, 24, 24),
         new THREE.MeshBasicMaterial({
           color: 0x73d8ff,
           transparent: true,
@@ -306,13 +374,13 @@ export default function PlanetariumScene({
       scene.add(atmosphere);
 
       compactMoon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 24, 24),
+        new THREE.SphereGeometry(0.16, 12, 12),
         new THREE.MeshStandardMaterial({ color: 0xc8d1df, roughness: 1 })
       );
       scene.add(compactMoon);
     } else {
       const sun = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 48, 48),
+        new THREE.SphereGeometry(0.62, 24, 24),
         new THREE.MeshBasicMaterial({ color: 0xffc16f })
       );
       scene.add(sun);
@@ -340,14 +408,14 @@ export default function PlanetariumScene({
           emissiveIntensity: 0.08
         });
         const mesh = new THREE.Mesh(
-          new THREE.SphereGeometry(planet.radius, 56, 56),
+          new THREE.SphereGeometry(planet.radius, 28, 28),
           material
         );
         mesh.userData.planetId = planet.id;
         group.add(mesh);
         if (planet.id === "saturn") {
           const ring = new THREE.Mesh(
-            new THREE.RingGeometry(planet.radius * 1.25, planet.radius * 1.9, 96),
+            new THREE.RingGeometry(planet.radius * 1.25, planet.radius * 1.9, 48),
             new THREE.MeshStandardMaterial({
               color: 0xcdb58f,
               side: THREE.DoubleSide,
