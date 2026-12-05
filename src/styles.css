@@ -606,3 +606,6 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 @media(prefers-reduced-motion:reduce){
   .planet-detail-orb,.quiz-galaxy-planet,.quiz-galaxy-orbit{animation:none!important}
 }
+
+.planetarium-renderer.webgl-unavailable:after{content:"3D graphics are unavailable in this browser";position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:9px;letter-spacing:.4px;color:#aab6d5;background:radial-gradient(circle at 50% 45%,rgba(116,103,204,.22),transparent 55%)}
+.planetarium-renderer.compact.webgl-unavailable:after{content:"🌍";font-size:76px;color:transparent;text-shadow:0 0 28px rgba(105,194,235,.5);background:radial-gradient(circle at 36% 30%,#a8d8ed,#4474b9 55%,#141c45 80%);background-clip:text;-webkit-background-clip:text}
