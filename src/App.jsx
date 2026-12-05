@@ -773,14 +773,14 @@ function App() {
   const [canGoBack, setCanGoBack] = useState(view !== "dashboard");
   function navigateTo(nextView) {
     if (currentViewRef.current === nextView) return;
-    window.history.pushState({ shikhoView: nextView }, "", `#${nextView}`);
+    const depth = Number(window.history.state?.shikhoDepth || 0) + 1;\n    window.history.pushState({ shikhoView: nextView, shikhoDepth: depth }, "", `#${nextView}`);
     currentViewRef.current = nextView;
     setCanGoBack(true);
     setView(nextView);
     setMobileOpen(false);
   }
   function goBack() {
-    if (canGoBack && window.history.state?.shikhoView) window.history.back();
+    if (canGoBack && Number(window.history.state?.shikhoDepth || 0) > 0) window.history.back();
     else if (view !== "dashboard") navigateTo("dashboard");
   }
   const [progress, setProgress] = useState(readProgress);
@@ -791,12 +791,12 @@ function App() {
   const [learnerLevel, setLearnerLevel] = useState(() => window.localStorage.getItem("shikho-ai-level") || "Class 9–10");
   const [toast, setToast] = useState("");
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state || {}), shikhoView: view }, "", `#${view}`);
+    window.history.replaceState({ ...(window.history.state || {}), shikhoView: view, shikhoDepth: Number(window.history.state?.shikhoDepth || 0) }, "", `#${view}`);
     const onPopState = (event) => {
       const route = event.state?.shikhoView || window.location.hash.replace(/^#\/?/, "") || "dashboard";
       currentViewRef.current = route;
       setView(route);
-      setCanGoBack(Boolean(event.state?.shikhoView) && route !== "dashboard");
+      setCanGoBack(Number(event.state?.shikhoDepth || 0) > 0);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
