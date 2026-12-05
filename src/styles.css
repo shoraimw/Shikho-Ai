@@ -7857,3 +7857,47 @@ button:focus-visible,input:focus-visible,select:focus-visible {
 @media(prefers-reduced-motion:reduce) {
   .galaxy-entry-stars i,.galaxy-artwork .galaxy-glow-arm,.solar-system-halo { animation:none!important; }
 }
+
+
+/* Interactive Chemistry and English lesson content */
+.subject-lesson-content {
+  margin:14px 0;
+  padding:14px;
+  border:1px solid rgba(145,164,222,.14);
+  border-radius:12px;
+  background:rgba(8,16,36,.42);
+}
+.subject-lesson-content h4 { margin:0 0 8px;color:#e9edff;font-size:14px; }
+.subject-lesson-content>p { margin:0;color:#b1bdd8;font-size:13px;line-height:1.7; }
+.subject-lesson-content ul { margin:10px 0 0;padding-left:18px;color:#aab7d4;font-size:12px;line-height:1.75; }
+.subject-lesson-content li { padding-left:3px;margin:3px 0; }
+.subject-lesson-example {
+  margin-top:12px;padding:11px 12px;border-radius:9px;
+  border:1px solid rgba(230,177,115,.18);
+  background:rgba(222,153,89,.07);
+}
+.subject-lesson-example strong { color:#e9b77e;font-size:11px;letter-spacing:1px; }
+.subject-lesson-example p { margin:5px 0 0;color:#c2cce2;font-size:12px;line-height:1.65; }
+.subject-outcome { display:flex;flex-direction:column;gap:10px; }
+.subject-outcome>strong { font-size:13px;line-height:1.6;color:#e0e7fb; }
+.subject-answer-options { display:grid;gap:7px;margin-top:2px; }
+.subject-answer-option {
+  width:100%;padding:10px 12px;text-align:left;
+  border:1px solid rgba(145,164,222,.17);border-radius:9px;
+  background:rgba(255,255,255,.025);color:#c4cde3;
+  font-size:12px;line-height:1.45;cursor:pointer;
+  transition:border-color .18s,background .18s;
+}
+.subject-answer-option:hover:not(:disabled) { border-color:rgba(169,145,255,.55);background:rgba(169,145,255,.08); }
+.subject-answer-option.selected { border-color:rgba(169,145,255,.65);background:rgba(139,115,229,.13); }
+.subject-answer-option.correct { border-color:rgba(91,211,164,.55);background:rgba(71,184,139,.1);color:#9ce7c8; }
+.subject-answer-option.incorrect { border-color:rgba(235,116,116,.55);background:rgba(210,83,93,.1);color:#ffb4b4; }
+.subject-answer-option:disabled { cursor:default;opacity:1; }
+.subject-answer-feedback { margin:0;font-size:12px;line-height:1.6; }
+.subject-answer-feedback.correct { color:#8fe0bd; }
+.subject-answer-feedback.incorrect { color:#f0b0a8; }
+.subject-complete-button:disabled { opacity:.58;cursor:not-allowed;filter:saturate(.65); }
+@media(max-width:900px) {
+  .subject-hub-grid { grid-template-columns:1fr; }
+  .subject-hub-side { min-width:0; }
+}

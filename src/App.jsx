@@ -430,31 +430,27 @@ function MentorRoom() {
 
 const subjectModules = {
   chemistry: {
-    title: "Chemistry Lab",
-    eyebrow: "MATTER · MOLECULES · REACTIONS",
+    title: "Chemistry Lab", eyebrow: "MATTER · MOLECULES · REACTIONS",
     heading: "Understand what everything is made of.",
     intro: "Explore the tiny building blocks of matter and see how they combine, change and react.",
-    color: "orange",
-    symbol: "⚗",
+    color: "orange", symbol: "⚗",
     topics: [
-      { id: "atoms", title: "Atomic structure", level: "FOUNDATION", time: "8 min", description: "Learn how protons, neutrons and electrons are arranged inside an atom.", outcome: "Identify the three main subatomic particles and describe their charges.", tip: "Think of the nucleus as the compact centre, with electrons occupying the space around it." },
-      { id: "bonding", title: "Chemical bonding", level: "CORE CONCEPT", time: "10 min", description: "See why atoms share or transfer electrons to form chemical bonds.", outcome: "Distinguish ionic and covalent bonding using simple examples.", tip: "Track what happens to the outermost electrons. Are they shared or transferred?" },
-      { id: "acids", title: "Acids and bases", level: "EVERYDAY CHEMISTRY", time: "9 min", description: "Compare acids and bases and understand what the pH scale tells us.", outcome: "Classify common substances and interpret a basic pH scale.", tip: "A pH below 7 is acidic, 7 is neutral, and above 7 is alkaline." },
-      { id: "periodic", title: "Periodic table", level: "PATTERNS", time: "12 min", description: "Read element symbols and discover how the periodic table organises elements.", outcome: "Find an element by its symbol and identify its group and period.", tip: "Elements in the same group often share similar chemical properties." }
+      { id:"atoms",title:"Atomic structure",level:"FOUNDATION",time:"8 min",description:"Learn how protons, neutrons and electrons are arranged inside an atom.",outcome:"Identify the three main subatomic particles and describe their charges.",tip:"Think of the nucleus as the compact centre, with electrons occupying the space around it.",lesson:"All matter is made of atoms. An atom has a tiny central nucleus containing protons and neutrons. Electrons occupy the space around the nucleus.",keyPoints:["Protons have a positive (+1) charge.","Neutrons have no electrical charge.","Electrons have a negative (−1) charge and very little mass compared with protons and neutrons."],example:"A neutral carbon atom has 6 protons and 6 electrons. Its most common form has 6 neutrons.",question:"Which subatomic particle has a negative charge?",options:["Proton","Neutron","Electron","Nucleus"],answer:2,explanation:"Electrons carry a negative charge. Protons are positive and neutrons are neutral."},
+      { id:"bonding",title:"Chemical bonding",level:"CORE CONCEPT",time:"10 min",description:"See why atoms share or transfer electrons to form chemical bonds.",outcome:"Distinguish ionic and covalent bonding using simple examples.",tip:"Track what happens to the outermost electrons. Are they shared or transferred?",lesson:"Atoms form chemical bonds to reach more stable electron arrangements. In ionic bonding, electrons transfer from one atom to another. In covalent bonding, atoms share pairs of electrons.",keyPoints:["Ionic bonding involves electron transfer and attraction between oppositely charged ions.","Covalent bonding involves shared electron pairs.","Sodium chloride (NaCl) is ionic; water (H₂O) has covalent bonds."],example:"Sodium transfers one electron to chlorine. This forms Na⁺ and Cl⁻ ions, which attract each other.",question:"What happens to electrons in a covalent bond?",options:["They are shared","They are destroyed","They become protons","They are always transferred completely"],answer:0,explanation:"Covalent bonds form when atoms share pairs of electrons."},
+      { id:"acids",title:"Acids and bases",level:"EVERYDAY CHEMISTRY",time:"9 min",description:"Compare acids and bases and understand what the pH scale tells us.",outcome:"Classify common substances and interpret a basic pH scale.",tip:"A pH below 7 is acidic, 7 is neutral, and above 7 is alkaline.",lesson:"The pH scale describes how acidic or alkaline an aqueous solution is. The common school-level scale runs from 0 to 14.",keyPoints:["pH below 7: acidic.","pH equal to 7: neutral, like pure water at room temperature.","pH above 7: alkaline (basic)."],example:"Lemon juice is acidic. Pure water is neutral. A typical soap solution is alkaline.",question:"A solution has a pH of 3. How should it be classified?",options:["Alkaline","Neutral","Acidic","A metal"],answer:2,explanation:"A pH below 7 indicates an acidic solution."},
+      { id:"periodic",title:"Periodic table",level:"PATTERNS",time:"12 min",description:"Read element symbols and discover how the periodic table organises elements.",outcome:"Find an element by its symbol and identify its group and period.",tip:"Elements in the same group often share similar chemical properties.",lesson:"The periodic table arranges elements by increasing atomic number. Rows are called periods and columns are called groups.",keyPoints:["Atomic number equals the number of protons in an atom.","Elements in the same group often have similar chemical properties.","The period number tells you which main energy level is occupied in the simplified shell model."],example:"Sodium has the symbol Na and atomic number 11. It is in Group 1 and Period 3.",question:"What determines an element's position by order in the periodic table?",options:["Its colour","Its atomic number","Its melting point only","Its state at room temperature"],answer:1,explanation:"The modern periodic table is arranged in increasing atomic number."}
     ]
   },
   english: {
-    title: "English Studio",
-    eyebrow: "WORDS · GRAMMAR · COMMUNICATION",
-    heading: "Make every word work for you.",
-    intro: "Strengthen your English through practical vocabulary, clear grammar, reading and writing activities.",
-    color: "cyan",
-    symbol: "Aa",
-    topics: [
-      { id: "vocabulary", title: "Vocabulary builder", level: "WORD POWER", time: "7 min", description: "Learn useful words through meaning, context and example sentences.", outcome: "Choose a word that fits the meaning and context of a sentence.", tip: "Learn a new word inside a sentence. Context makes it easier to remember." },
-      { id: "grammar", title: "Grammar essentials", level: "SENTENCE SKILLS", time: "10 min", description: "Practise parts of speech, tenses and sentence structure.", outcome: "Recognise the role of words and choose grammatically correct sentences.", tip: "Find the subject and main verb first. They form the core of most sentences." },
-      { id: "reading", title: "Reading comprehension", level: "READ & UNDERSTAND", time: "9 min", description: "Read short passages and identify their main ideas and supporting details.", outcome: "Separate the central idea from examples and supporting information.", tip: "Read the question first, then look for evidence in the passage." },
-      { id: "writing", title: "Writing practice", level: "EXPRESS CLEARLY", time: "12 min", description: "Organise ideas into clear paragraphs with suitable vocabulary and punctuation.", outcome: "Write a focused paragraph with a topic sentence and supporting details.", tip: "Give each paragraph one main purpose. Then support it with relevant details." }
+    title:"English Studio",eyebrow:"WORDS · GRAMMAR · COMMUNICATION",
+    heading:"Make every word work for you.",
+    intro:"Strengthen your English through practical vocabulary, clear grammar, reading and writing activities.",
+    color:"cyan",symbol:"Aa",
+    topics:[
+      {id:"vocabulary",title:"Vocabulary builder",level:"WORD POWER",time:"7 min",description:"Learn useful words through meaning, context and example sentences.",outcome:"Choose a word that fits the meaning and context of a sentence.",tip:"Learn a new word inside a sentence. Context makes it easier to remember.",lesson:"Vocabulary is the set of words you understand and use. A strong vocabulary helps you express ideas precisely. Learn a word with its meaning, word form and an example sentence.",keyPoints:["Use context clues to infer a word's meaning.","Notice synonyms (similar meanings) and antonyms (opposite meanings).","Practise new words in your own sentences."],example:"'The instructions were concise.' Concise means brief but clear.",question:"Choose the best word: The glass vase is very ___, so handle it carefully.",options:["Fragile","Enormous","Noisy","Ancient"],answer:0,explanation:"Fragile means easily broken, which fits the context of handling a glass vase carefully."},
+      {id:"grammar",title:"Grammar essentials",level:"SENTENCE SKILLS",time:"10 min",description:"Practise parts of speech, tenses and sentence structure.",outcome:"Recognise the role of words and choose grammatically correct sentences.",tip:"Find the subject and main verb first. They form the core of most sentences.",lesson:"Grammar describes how words are organised into meaningful sentences. A basic sentence often has a subject and a verb. Tense shows when an action happens.",keyPoints:["A noun names a person, place, thing or idea.","A verb expresses an action or state.","Use the present simple for habits and general facts; use the past simple for completed past actions."],example:"'Mina reads every evening.' Mina is the subject, reads is the verb, and the sentence describes a habit.",question:"Which sentence is grammatically correct?",options:["She go to school every day.","She goes to school every day.","She going to school every day.","She gone to school every day."],answer:1,explanation:"With he, she or it in the present simple, the verb usually takes -s or -es: she goes."},
+      {id:"reading",title:"Reading comprehension",level:"READ & UNDERSTAND",time:"9 min",description:"Read short passages and identify their main ideas and supporting details.",outcome:"Separate the central idea from examples and supporting information.",tip:"Read the question first, then look for evidence in the passage.",lesson:"Reading comprehension means understanding what a text says and how its details support the main idea. Use evidence from the passage rather than guessing.",keyPoints:["The main idea is the central point of a passage.","Supporting details explain, prove or illustrate the main idea.","An inference is a conclusion supported by clues in the text."],example:"Passage: 'Rafi waters the plants each morning. He removes dry leaves and checks the soil. His careful routine keeps the garden healthy.' Main idea: Rafi takes regular care of the garden.",question:"Read: 'The library extended its hours during exam week. Many students used the quiet study rooms in the evening.' What is the main idea?",options:["The library has colourful walls.","The library offered more study access during exam week.","Students dislike quiet rooms.","Exams were cancelled."],answer:1,explanation:"Both sentences describe the library providing extra access that students used during exam week."},
+      {id:"writing",title:"Writing practice",level:"EXPRESS CLEARLY",time:"12 min",description:"Organise ideas into clear paragraphs with suitable vocabulary and punctuation.",outcome:"Write a focused paragraph with a topic sentence and supporting details.",tip:"Give each paragraph one main purpose. Then support it with relevant details.",lesson:"A clear paragraph develops one main idea. Start with a topic sentence, add relevant supporting details, and finish with a sentence that closes or connects the idea.",keyPoints:["Keep one main idea in each paragraph.","Use examples or reasons to support your point.","Check sentence boundaries, capital letters and punctuation."],example:"Topic sentence: 'Reading every day is a useful habit.' Supporting details can explain how reading builds vocabulary and improves concentration.",question:"Which is the strongest topic sentence for a paragraph about the benefits of exercise?",options:["Exercise is useful for physical and mental health.","Yesterday was Tuesday.","My shoes are blue.","Some people own bicycles."],answer:0,explanation:"The sentence clearly states one main idea that supporting details can explain."}
     ]
   }
 };
@@ -462,50 +458,56 @@ const subjectModules = {
 function SubjectLanding({ subject, addXp }) {
   const config = subjectModules[subject];
   const [activeId, setActiveId] = useState(config.topics[0].id);
-  const [completed, setCompleted] = useState([]);
+  const storageKey = "shikho-ai-" + subject + "-completed-v1";
+  const [completed, setCompleted] = useState(() => {
+    try { return JSON.parse(window.localStorage.getItem(storageKey) || "[]"); } catch { return []; }
+  });
+  const [answer, setAnswer] = useState(null);
   const active = config.topics.find((topic) => topic.id === activeId) || config.topics[0];
+  const isCorrect = answer === active.answer;
+  function chooseTopic(id) { setActiveId(id); setAnswer(null); }
   function completeTopic() {
-    if (completed.includes(active.id)) return;
-    setCompleted((current) => [...current, active.id]);
+    if (!isCorrect || completed.includes(active.id)) return;
+    const next = [...completed, active.id];
+    setCompleted(next);
+    window.localStorage.setItem(storageKey, JSON.stringify(next));
     addXp(10, subject);
   }
   return <div className={"zone-content subject-hub " + subject + "-hub"}>
     <section className="subject-hub-hero glass-card">
-      <div className="subject-hub-copy">
-        <span className="eyebrow">{config.eyebrow}</span>
-        <h2>{config.heading}</h2>
-        <p>{config.intro}</p>
-        <div className="subject-hub-progress"><span>{completed.length} OF {config.topics.length} TOPICS COMPLETED</span><i><em style={{ width: (completed.length / config.topics.length * 100) + "%" }} /></i></div>
+      <div className="subject-hub-copy"><span className="eyebrow">{config.eyebrow}</span><h2>{config.heading}</h2><p>{config.intro}</p>
+        <div className="subject-hub-progress"><span>{completed.length} OF {config.topics.length} TOPICS COMPLETED</span><i><em style={{ width:(completed.length/config.topics.length*100)+"%" }} /></i></div>
       </div>
-      <div className={"subject-hub-art " + config.color}><span>{config.symbol}</span><i className="subject-orbit orbit-a" /><i className="subject-orbit orbit-b" /><b>EXPLORE · LEARN · APPLY</b></div>
+      <div className={"subject-hub-art "+config.color}><span>{config.symbol}</span><i className="subject-orbit orbit-a" /><i className="subject-orbit orbit-b" /><b>EXPLORE · LEARN · APPLY</b></div>
     </section>
     <div className="subject-hub-grid">
       <section className="subject-topic-panel glass-card">
-        <div className="section-title-row"><div><span className="eyebrow">YOUR LEARNING MODULES</span><h2>Choose a topic</h2></div><span className="mini-badge">{completed.length}/{config.topics.length} DONE</span></div>
+        <div className="section-title-row"><div><span className="eyebrow">YOUR LEARNING MODULES</span><h2>Choose a lesson</h2></div><span className="mini-badge">{completed.length}/{config.topics.length} DONE</span></div>
         <div className="subject-topic-list">
-          {config.topics.map((topic, index) => <button type="button" key={topic.id} className={"subject-topic-option" + (active.id === topic.id ? " active" : "") + (completed.includes(topic.id) ? " completed" : "")} onClick={() => setActiveId(topic.id)}>
-            <span className="subject-topic-number">{completed.includes(topic.id) ? <Check size={15} /> : String(index + 1).padStart(2, "0")}</span>
-            <span className="subject-topic-copy"><small>{topic.level}</small><strong>{topic.title}</strong><em>{topic.time} · Guided lesson</em></span>
-            <ChevronRight size={16} />
+          {config.topics.map((topic,index)=><button type="button" key={topic.id} className={"subject-topic-option"+(active.id===topic.id?" active":"")+(completed.includes(topic.id)?" completed":"")} onClick={()=>chooseTopic(topic.id)}>
+            <span className="subject-topic-number">{completed.includes(topic.id)?<Check size={15}/>:String(index+1).padStart(2,"0")}</span>
+            <span className="subject-topic-copy"><small>{topic.level}</small><strong>{topic.title}</strong><em>{topic.time} · Interactive lesson</em></span><ChevronRight size={16}/>
           </button>)}
         </div>
       </section>
       <aside className="subject-hub-side">
-        <motion.div className="subject-topic-detail glass-card" key={active.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="eyebrow">FEATURED LEARNING PATH</span>
-          <div className={"subject-detail-symbol " + config.color}>{config.symbol}</div>
-          <span className="subject-detail-kicker">{active.level} · {active.time.toUpperCase()}</span>
-          <h3>{active.title}</h3>
-          <p>{active.description}</p>
-          <div className="subject-outcome"><span><Target size={14} /> WHAT YOU'LL LEARN</span><strong>{active.outcome}</strong></div>
-          <button className="button-primary subject-complete-button" onClick={completeTopic} disabled={completed.includes(active.id)}>{completed.includes(active.id) ? <><Check size={15} /> Topic completed</> : <>Mark topic complete <Zap size={14} /> +10 XP</>}</button>
+        <motion.div className="subject-topic-detail glass-card" key={active.id} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
+          <span className="eyebrow">LESSON {String(config.topics.findIndex((topic)=>topic.id===active.id)+1).padStart(2,"0")} · {active.level}</span>
+          <div className={"subject-detail-symbol "+config.color}>{config.symbol}</div>
+          <span className="subject-detail-kicker">{active.time.toUpperCase()} · GUIDED LESSON</span>
+          <h3>{active.title}</h3><p>{active.description}</p>
+          <div className="subject-lesson-content"><h4>Learn the concept</h4><p>{active.lesson}</p><ul>{active.keyPoints.map((point,index)=><li key={index}>{point}</li>)}</ul><div className="subject-lesson-example"><strong>EXAMPLE</strong><p>{active.example}</p></div></div>
+          <div className="subject-outcome"><span><Target size={14}/> QUICK CHECK</span><strong>{active.question}</strong>
+            <div className="subject-answer-options">{active.options.map((option,index)=><button type="button" key={index} className={"subject-answer-option"+(answer===index?" selected":"")+(answer!==null&&index===active.answer?" correct":"")+(answer===index&& !isCorrect?" incorrect":"")} onClick={()=>setAnswer(index)} disabled={completed.includes(active.id)||isCorrect}>{String.fromCharCode(65+index)}. {option}</button>)}</div>
+            {answer!==null&&<p className={"subject-answer-feedback"+(isCorrect?" correct":" incorrect")}>{isCorrect?"Correct. ":"Not quite. "}{active.explanation}</p>}
+          </div>
+          <button className="button-primary subject-complete-button" onClick={completeTopic} disabled={!isCorrect||completed.includes(active.id)}>{completed.includes(active.id)?<><Check size={15}/> Lesson completed</>:<>Complete lesson <Zap size={14}/> +10 XP</>}</button>
         </motion.div>
-        <div className="subject-alo-tip glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15} /></span><div><strong>Alo's study tip</strong><small>YOUR LEARNING COMPANION</small></div><i /></div><p>{active.tip}</p></div>
+        <div className="subject-alo-tip glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15}/></span><div><strong>Alo's study tip</strong><small>YOUR LEARNING COMPANION</small></div><i/></div><p>{active.tip}</p></div>
       </aside>
     </div>
   </div>;
 }
-
 function Planetarium({ addXp, setView }) {
   const [selectedId, setSelectedId] = useState("earth");
   const [visited, setVisited] = useState(["earth"]);
