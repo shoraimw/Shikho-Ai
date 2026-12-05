@@ -7340,12 +7340,12 @@ button:focus-visible,input:focus-visible,select:focus-visible {
 }
 
 .planetarium-stage {
-  height: 410px;
+  height: 440px;
 }
 
 @media (max-width: 620px) {
   .planetarium-stage {
-    height: 330px;
+    height: 350px;
   }
 
   .planetarium-return-row {
