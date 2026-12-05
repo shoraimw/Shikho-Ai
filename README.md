@@ -20,7 +20,8 @@ This repository contains a **frontend prototype** built with React and Vite.
 - **Science Lab:** adjustable force and mass controls with a live Newton's second-law calculation and animated object movement.
 - **Biology Cell Lab:** an interactive animal-cell model with selectable organelles, explanations, analogies, and exploration rewards.
 - **Math Arena:** multi-question practice with answer validation, worked explanations, and a score summary.
-- **Alo study companion:** Bangla/English language toggle, topic-specific sample explanations, quick prompts, and chat-style interaction.
+- **Alo study companion:** Bangla/English language toggle, a broader bilingual topic guide for Physics, Biology, Chemistry, Mathematics, English and digital safety, quick prompts, and chat-style interaction. This is an offline prototype tutor, not a live AI model.
+- **Expanded Memory Garden:** 12 active-recall cards across six subject areas, with persistent mastery tracking.
 - **Quiz Galaxy:** timed subject-based challenges in Physics, Biology, Mathematics, and Digital Skills; three difficulty levels; hints; 50:50 power-up; combo streaks; instant explanations; answer review; weak-topic recommendations; and local best-score tracking.
 - **Demo league:** sample leaderboard entries are explicitly labelled as local prototype data, not live player rankings.
 - **Memory Garden:** flip-style flashcards, active-recall prompts, and deck progress.
