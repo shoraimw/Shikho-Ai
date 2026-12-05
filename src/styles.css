@@ -354,3 +354,255 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 .continue-card,.subject-card{transform-style:preserve-3d;transition:border-color .25s,box-shadow .25s,background .25s}
 .continue-card:hover,.subject-card:hover{border-color:rgba(173,157,255,.35);box-shadow:0 18px 38px rgba(0,0,0,.2),0 0 24px rgba(128,111,222,.08)}
 @media(prefers-reduced-motion:reduce){.mission-art-orbit,.mission-crystal{animation:none!important}}
+
+
+/* ─────────────────────────────────────────────────────────────
+   THREE.JS PLANETARIUM + QUIZ GALAXY
+   ───────────────────────────────────────────────────────────── */
+.planetarium-renderer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:2}
+.planetarium-renderer canvas{display:block;width:100%;height:100%;outline:0}
+.planetarium-renderer.compact{pointer-events:none}
+.universe-core{appearance:none;-webkit-appearance:none;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}
+.universe-core .planetarium-renderer{z-index:1}
+.universe-core .core-halo{z-index:0;pointer-events:none}
+.universe-core .core-ring{z-index:2;pointer-events:none}
+.universe-core .core-label{z-index:3;white-space:nowrap;pointer-events:none}
+.universe-core:focus-visible{outline:2px solid rgba(180,164,255,.85);outline-offset:8px;border-radius:50%}
+
+.planetarium-layout{display:flex;flex-direction:column;gap:14px}
+.planetarium-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 23px;border-radius:17px;background:radial-gradient(ellipse at 88% 20%,rgba(126,104,231,.17),transparent 36%),linear-gradient(120deg,rgba(21,30,61,.92),rgba(13,23,46,.92));border-color:rgba(166,154,246,.2)}
+.planetarium-intro h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.5vw,28px);margin:8px 0 5px;letter-spacing:-.8px}
+.planetarium-intro p{margin:0;color:#9ba8c8;font-size:10px;line-height:1.7;max-width:540px}
+.planetarium-intro-badge{display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid rgba(175,160,255,.18);border-radius:13px;background:rgba(149,128,245,.09);color:#c6b6ff;flex-shrink:0}
+.planetarium-intro-badge>span{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px}
+.planetarium-intro-badge small{display:block;font-family:"DM Sans",sans-serif;font-size:6px;letter-spacing:1px;color:#9d9aba;margin-top:2px}
+.planetarium-main-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(275px,.75fr);gap:14px;align-items:start}
+.planetarium-stage-card{padding:16px;border-radius:17px;min-width:0}
+.planetarium-stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 3px 12px}
+.planetarium-stage-head strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:15px;margin-top:5px}
+.planetarium-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#78e2bd;margin-left:5px;box-shadow:0 0 10px #78e2bd}
+.planetarium-stage-hint{font-size:6px;letter-spacing:1.1px;color:#8292b8}
+.planetarium-stage{height:360px;position:relative;overflow:hidden;border:1px solid rgba(143,161,226,.15);border-radius:13px;background:radial-gradient(ellipse at 50% 48%,rgba(92,93,178,.19),transparent 48%),radial-gradient(ellipse at 18% 18%,rgba(58,177,203,.1),transparent 40%),linear-gradient(145deg,#080f23,#0c1831 55%,#11162d)}
+.planetarium-stage-glow{position:absolute;width:55%;height:55%;left:22%;top:22%;border-radius:50%;background:rgba(105,94,221,.12);filter:blur(60px);pointer-events:none}
+.planetarium-stage-stars{position:absolute;inset:0;opacity:.38;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 21%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 26% 72%,#d9e3ff 50%,transparent 100%),radial-gradient(2px 2px at 76% 19%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 91% 66%,#b8efff 50%,transparent 100%),radial-gradient(1px 1px at 62% 88%,#fff 50%,transparent 100%);background-size:280px 210px}
+.planetarium-stage-caption{position:absolute;left:13px;right:13px;bottom:10px;z-index:3;display:flex;justify-content:space-between;gap:10px;font-size:6px;letter-spacing:1px;color:#7182a9;pointer-events:none}
+.planetarium-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 9px}
+.planetarium-play{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(163,175,232,.16);border-radius:9px;background:rgba(255,255,255,.035);color:#c3c9e4;font-size:8px;font-weight:700}
+.planet-speed-control{display:flex;align-items:center;gap:10px}
+.planet-speed-control label{font-size:6px;letter-spacing:1px;color:#8b98b9}
+.planet-speed-control input{width:100px;accent-color:#a78bfa}
+.planet-speed-control strong{font-size:9px;color:#c7b8ff;min-width:22px}
+.planet-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.planet-selector button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:9px 7px;border:1px solid rgba(157,173,231,.12);border-radius:9px;background:rgba(255,255,255,.025);color:#98a5c3;font-size:8px}
+.planet-selector button.active{border-color:rgba(180,162,255,.43);background:rgba(151,126,240,.12);color:#e0d7ff}
+.planet-selector button>span{width:9px;height:9px;border-radius:50%;box-shadow:0 0 9px currentColor;flex-shrink:0}
+.planet-selector button svg{color:#8de4bd;flex-shrink:0}
+.planetarium-detail-column{display:flex;flex-direction:column;gap:12px;min-width:0}
+.planet-detail-card{padding:18px;border-radius:16px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 24%,rgba(120,101,216,.14),transparent 46%),linear-gradient(150deg,rgba(20,29,58,.96),rgba(12,20,42,.96))}
+.planet-detail-top{display:flex;justify-content:space-between;align-items:center}
+.planet-profile-index{font-size:7px;color:#8190b4;letter-spacing:1px}
+.planet-detail-orb{width:92px;height:92px;border-radius:50%;position:relative;margin:17px auto 14px;background:radial-gradient(circle at 30% 26%,color-mix(in srgb,var(--planet-color),white 45%),var(--planet-color) 48%,#111b3b 100%);box-shadow:inset -12px -12px 23px rgba(2,6,23,.7),0 0 0 7px rgba(154,142,236,.05),0 0 40px color-mix(in srgb,var(--planet-color),transparent 65%);animation:planet-detail-float 5s ease-in-out infinite}
+.planet-detail-orb:before{content:"";position:absolute;inset:-5px;border:1px solid color-mix(in srgb,var(--planet-color),transparent 38%);border-radius:50%;box-shadow:0 0 18px color-mix(in srgb,var(--planet-color),transparent 65%)}
+.planet-detail-orb i{position:absolute;left:8px;top:27px;width:75px;height:8px;border-radius:50%;background:rgba(255,255,255,.13);filter:blur(4px);transform:rotate(-27deg)}
+.planet-detail-orb b{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,rgba(255,255,255,.25),transparent 39%,rgba(0,0,0,.42) 95%)}
+.planet-detail-type{display:block;text-align:center;font-size:6px;letter-spacing:1.4px;color:#a99bdf}
+.planet-detail-card h3{font-family:"Space Grotesk",sans-serif;font-size:25px;text-align:center;margin:5px 0 2px}
+.planet-detail-subtitle{text-align:center;color:#a4aecb;font-size:8px;margin:0 0 13px}
+.planet-detail-fact{font-size:9px;line-height:1.8;color:#a5b1cf;padding:12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055)}
+.planet-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.planet-stats>div{padding:10px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(160,177,230,.09)}
+.planet-stats span{display:block;font-size:6px;letter-spacing:.9px;color:#8290b2;margin-bottom:5px}
+.planet-stats strong{font-family:"Space Grotesk",sans-serif;font-size:10px;color:#e1e6fb}
+.planet-mission{margin-top:11px;padding:11px;border-radius:10px;background:rgba(255,190,122,.055);border:1px solid rgba(255,190,122,.13)}
+.planet-mission>span{display:flex;align-items:center;gap:6px;font-size:6px;letter-spacing:1px;color:#f1c38f}
+.planet-mission p{font-size:8px;line-height:1.65;color:#c0b5a9;margin:7px 0 0}
+.planet-earned{display:flex;align-items:center;gap:6px;padding-top:12px;margin-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:6px;letter-spacing:1px;color:#8de2bb}
+.planetarium-side-card{padding:15px;border-radius:14px;background:linear-gradient(145deg,rgba(108,87,174,.12),rgba(16,27,51,.92));border-color:rgba(166,147,244,.16)}
+.planetarium-side-card>strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:13px;margin:8px 0 5px}
+.planetarium-side-card p{font-size:8px;line-height:1.65;color:#9ba7c5;margin:0 0 12px}
+.planetarium-side-card .button-primary{font-size:8px;padding:9px 12px}
+@keyframes planet-detail-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+
+.quiz-galaxy-layout{display:flex;flex-direction:column;gap:14px}
+.quiz-galaxy-banner{min-height:174px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:21px 25px;border-radius:17px;background:radial-gradient(ellipse at 80% 50%,rgba(125,93,219,.26),transparent 38%),radial-gradient(ellipse at 12% 110%,rgba(57,190,192,.11),transparent 42%),linear-gradient(112deg,#171d40,#111a37 60%,#171638);border-color:rgba(167,150,246,.2)}
+.quiz-galaxy-banner-copy{position:relative;z-index:2;max-width:580px}
+.quiz-galaxy-banner h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,3vw,31px);letter-spacing:-1px;margin:8px 0 5px}
+.quiz-galaxy-banner p{font-size:9px;line-height:1.7;color:#a4b0cd;max-width:460px;margin:0}
+.quiz-galaxy-banner-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.quiz-galaxy-banner-stats span{display:flex;align-items:center;gap:5px;font-size:7px;color:#c2b8ef}
+.quiz-galaxy-art{position:relative;width:185px;height:145px;flex-shrink:0;perspective:500px}
+.quiz-galaxy-planet{position:absolute;width:75px;height:75px;left:55px;top:32px;border-radius:50%;background:radial-gradient(circle at 28% 25%,#e3c9ff,#9874d7 42%,#3a387d 72%,#11182f);box-shadow:inset -10px -10px 18px rgba(4,8,28,.65),0 0 38px rgba(152,120,235,.48);animation:quiz-planet-spin 14s linear infinite}
+.quiz-galaxy-planet i{position:absolute;left:-14px;top:25px;width:104px;height:24px;border:2px solid rgba(180,169,255,.65);border-radius:50%;transform:rotate(-20deg);box-shadow:0 0 13px rgba(180,169,255,.2)}
+.quiz-galaxy-planet b{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,rgba(255,255,255,.3),transparent 38%,rgba(0,0,0,.5))}
+.quiz-galaxy-orbit{position:absolute;left:12px;top:19px;width:160px;height:108px;border:1px solid rgba(174,157,255,.27);border-radius:50%;transform:rotate(-24deg);animation:quiz-orbit-spin 20s linear infinite}
+.quiz-galaxy-orbit.orbit-two{width:178px;height:78px;left:2px;top:32px;border-color:rgba(103,217,236,.24);transform:rotate(35deg);animation-duration:27s;animation-direction:reverse}
+.quiz-galaxy-star{position:absolute;color:#d5c4ff;text-shadow:0 0 13px currentColor}
+.quiz-galaxy-star.star-one{left:19px;top:27px}.quiz-galaxy-star.star-two{right:12px;top:48px;color:#8ce5ed}.quiz-galaxy-star.star-three{right:35px;bottom:9px}
+@keyframes quiz-planet-spin{0%{transform:rotateY(0) rotate(-8deg)}100%{transform:rotateY(360deg) rotate(352deg)}}
+@keyframes quiz-orbit-spin{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+.quiz-launch-grid,.quiz-active-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(245px,.72fr);gap:14px;align-items:start}
+.quiz-config-card{padding:19px;border-radius:16px}
+.quiz-config-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.quiz-config-heading h3{font-family:"Space Grotesk",sans-serif;font-size:17px;margin:5px 0 0}
+.quiz-config-label{display:block;font-size:7px;letter-spacing:1.1px;color:#9aa7c8;margin:15px 0 9px}
+.quiz-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quiz-category-option{position:relative;display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;padding:11px;border:1px solid rgba(156,174,231,.12);border-radius:11px;background:rgba(255,255,255,.025);color:#e4e9ff;transition:.2s}
+.quiz-category-option:hover,.quiz-category-option.active{border-color:rgba(174,153,255,.45);background:rgba(145,122,232,.1)}
+.quiz-category-option>span{grid-row:span 2;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(158,134,245,.13);color:#c3b2ff}
+.quiz-category-option.cyan>span{background:rgba(103,217,236,.1);color:#80dfea}
+.quiz-category-option.green>span{background:rgba(128,226,182,.1);color:#8de5bf}
+.quiz-category-option.orange>span{background:rgba(255,189,122,.1);color:#ffc48d}
+.quiz-category-option.pink>span{background:rgba(245,162,207,.1);color:#f4afd4}
+.quiz-category-option strong{font-size:9px}
+.quiz-category-option small{font-size:7px;color:#8996b6;margin-top:3px}
+.quiz-selected-check{position:absolute;right:9px;top:9px;color:#8de2bb}
+.quiz-difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quiz-difficulty-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:11px;border:1px solid rgba(156,174,231,.12);border-radius:10px;background:rgba(255,255,255,.025);color:#dfe5ff}
+.quiz-difficulty-grid button.active{border-color:rgba(174,153,255,.48);background:rgba(145,122,232,.11);box-shadow:inset 0 0 20px rgba(145,122,232,.045)}
+.difficulty-gem{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:rgba(128,226,182,.12);color:#8de5bf}
+.difficulty-gem.gem-1{background:rgba(255,189,122,.12);color:#ffc48d}
+.difficulty-gem.gem-2{background:rgba(245,162,207,.12);color:#f4afd4}
+.quiz-difficulty-grid strong{font-size:8px}
+.quiz-difficulty-grid small{font-size:7px;color:#8996b6}
+.quiz-difficulty-grid em{font-size:6px;color:#b9a8ff;font-style:normal;margin-top:3px}
+.quiz-launch-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;margin-top:16px;border-top:1px solid rgba(255,255,255,.07)}
+.quiz-launch-footer>div strong{display:block;font-size:10px}
+.quiz-launch-footer>div small{display:block;font-size:7px;color:#8c9abb;margin-top:3px}
+.quiz-launch-footer .button-primary{font-size:8px;padding:10px 13px}
+.quiz-side-stack{display:flex;flex-direction:column;gap:12px}
+.quiz-powerup-card,.quiz-demo-board,.quiz-live-stats,.quiz-side-tip{padding:16px;border-radius:14px}
+.quiz-powerup-card>div{display:flex;align-items:center;gap:9px;margin-top:13px}
+.powerup-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(255,189,122,.12);color:#ffc48d;flex-shrink:0}
+.powerup-icon.cyan{background:rgba(103,217,236,.12);color:#80dfea}
+.powerup-icon.pink{background:rgba(245,162,207,.12);color:#f4afd4}
+.quiz-powerup-card p{margin:0}
+.quiz-powerup-card p strong{display:block;font-size:8px}
+.quiz-powerup-card p small{display:block;font-size:7px;color:#8996b6;line-height:1.5;margin-top:3px}
+.quiz-demo-board>div:first-child{display:flex;justify-content:space-between;align-items:center}
+.quiz-demo-board h3{font-family:"Space Grotesk",sans-serif;font-size:14px;margin:10px 0}
+.demo-player{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.055)}
+.demo-player>span{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(158,134,245,.12);font-size:7px;color:#c6b6ff}
+.demo-player strong{font-size:8px;flex:1}
+.demo-player small{font-size:7px;color:#8de2bb}
+.quiz-demo-board>p{font-size:6px;color:#7786a8;line-height:1.5;margin:8px 0 0}
+.quiz-arena-card{padding:20px;border-radius:16px}
+.quiz-arena-top{display:flex;justify-content:space-between;align-items:center;font-size:7px;letter-spacing:1px;color:#9ca9c9}
+.quiz-arena-top i{font-style:normal;color:#7887aa}
+.quiz-countdown{display:flex;align-items:center;gap:5px;color:#9be5c1;font-weight:700;font-variant-numeric:tabular-nums}
+.quiz-countdown.urgent{color:#ff9c9c;animation:timer-alert .7s ease-in-out infinite alternate}
+@keyframes timer-alert{to{opacity:.55}}
+.quiz-arena-progress{height:5px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 17px}
+.quiz-arena-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8c75ed,#58d2cf);transition:width .35s}
+.quiz-arena-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.quiz-arena-meta>span{padding:5px 7px;border-radius:6px;background:rgba(150,129,239,.11);font-size:6px;letter-spacing:.8px;color:#c1b3f8}
+.quiz-arena-meta .quiz-combo{display:flex;align-items:center;gap:4px;background:rgba(255,178,111,.1);color:#ffc48d}
+.quiz-arena-card h3{font-family:"Space Grotesk",sans-serif;font-size:clamp(16px,2.2vw,21px);line-height:1.5;margin:17px 0}
+.quiz-answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quiz-answer-option{min-height:55px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(156,174,231,.14);border-radius:10px;background:rgba(255,255,255,.025);color:#dfe5ff;text-align:left;transition:.18s}
+.quiz-answer-option:hover:not(:disabled){border-color:rgba(174,153,255,.4);background:rgba(145,122,232,.08)}
+.quiz-answer-option>span{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:rgba(148,130,225,.12);font-size:8px;color:#c6b6ff;flex-shrink:0}
+.quiz-answer-option strong{font-size:8px;line-height:1.5;flex:1}
+.quiz-answer-option>i{font-style:normal;color:#6f7fa2;font-size:9px}
+.quiz-answer-option.selected{border-color:rgba(175,155,255,.5);background:rgba(142,120,230,.13)}
+.quiz-answer-option.correct{border-color:rgba(103,218,167,.48);background:rgba(72,183,132,.1)}
+.quiz-answer-option.correct>i{color:#8de5bf}
+.quiz-answer-option.incorrect{border-color:rgba(255,124,136,.45);background:rgba(220,77,96,.09)}
+.quiz-answer-option.incorrect>i{color:#ff9caa}
+.quiz-tool-row{display:flex;gap:8px;margin-top:13px}
+.quiz-tool-row button{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(156,174,231,.12);border-radius:8px;background:rgba(255,255,255,.025);color:#aeb9d6;font-size:7px}
+.quiz-tool-row button:disabled{opacity:.5}
+.quiz-hint-box{display:flex;align-items:flex-start;gap:8px;padding:10px;margin-top:10px;border-radius:9px;background:rgba(255,189,122,.07);border:1px solid rgba(255,189,122,.13);font-size:8px;line-height:1.6;color:#edc995}
+.quiz-answer-feedback{padding:11px;margin-top:12px;border-radius:9px;border:1px solid rgba(103,218,167,.16);background:rgba(72,183,132,.07)}
+.quiz-answer-feedback.try-again{border-color:rgba(255,189,122,.15);background:rgba(255,189,122,.055)}
+.quiz-answer-feedback strong{font-size:8px;color:#9be5c1}
+.quiz-answer-feedback.try-again strong{color:#f2c28e}
+.quiz-answer-feedback p{font-size:8px;line-height:1.65;color:#a5b1ce;margin:5px 0 0}
+.quiz-arena-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;margin-top:15px;border-top:1px solid rgba(255,255,255,.07)}
+.quiz-arena-footer>span{font-size:7px;color:#8794b5}
+.quiz-arena-footer .button-primary{font-size:8px;padding:9px 12px}
+.quiz-live-stats>div:not(:first-child){display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.quiz-live-stats>div strong{font-family:"Space Grotesk",sans-serif;font-size:20px;color:#d9d0ff}
+.quiz-live-stats>div small{font-size:6px;letter-spacing:1px;color:#8491b2}
+.quiz-live-stats .quiz-run-xp{align-items:center;gap:7px;justify-content:flex-start;border:0;color:#9de6c3;font-size:7px}
+.quiz-run-xp b{color:#c4f3dc}
+.quiz-side-tip>div{display:flex;align-items:center;gap:8px;color:#c4b5ff;margin:10px 0 6px}
+.quiz-side-tip>div strong{font-size:10px}
+.quiz-side-tip p{font-size:8px;line-height:1.7;color:#97a4c3;margin:0}
+.quiz-subject-chip{display:inline-block;margin-top:12px;padding:5px 7px;border-radius:6px;background:rgba(148,130,225,.1);font-size:6px;letter-spacing:1px;color:#c4b5ff}
+.quiz-results-card{padding:24px;border-radius:17px;text-align:center;max-width:850px;margin:0 auto}
+.quiz-result-orb{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin:0 auto 14px;background:radial-gradient(circle at 30% 25%,rgba(255,215,149,.35),rgba(150,111,229,.16));border:1px solid rgba(206,180,255,.23);color:#f4ce9a;box-shadow:0 0 36px rgba(159,126,232,.18)}
+.quiz-results-card h2{font-family:"Space Grotesk",sans-serif;font-size:30px;margin:7px 0}
+.quiz-results-card>p{font-size:9px;color:#9ba8c7;line-height:1.7;max-width:480px;margin:0 auto}
+.quiz-result-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.quiz-result-metrics>div{padding:13px;border:1px solid rgba(155,173,231,.12);border-radius:10px;background:rgba(255,255,255,.025)}
+.quiz-result-metrics strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:21px;color:#d3c5ff}
+.quiz-result-metrics small{display:block;font-size:6px;letter-spacing:1px;color:#8794b5;margin-top:4px}
+.quiz-result-recommendation{padding:13px;text-align:left;border-radius:10px;border:1px solid rgba(255,189,122,.14);background:rgba(255,189,122,.055)}
+.quiz-result-recommendation>span{display:flex;align-items:center;gap:6px;color:#f1c58f;font-size:6px;letter-spacing:1px}
+.quiz-result-recommendation strong{display:block;font-size:10px;margin:7px 0 3px}
+.quiz-result-recommendation small{font-size:7px;color:#9ca8c4;line-height:1.6}
+.quiz-review{margin-top:16px;text-align:left}
+.quiz-review-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}
+.quiz-review-heading strong{font-size:10px}
+.quiz-review-heading small{font-size:7px;color:#8d9aba}
+.quiz-review-row{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.review-mark{width:20px;height:20px;display:grid;place-items:center;border-radius:7px;flex-shrink:0}
+.review-mark.correct{background:rgba(91,196,145,.13);color:#8de5bf}
+.review-mark.wrong{background:rgba(242,112,130,.12);color:#ff9caa}
+.quiz-review-row>div{min-width:0}
+.quiz-review-row strong{display:block;font-size:8px;line-height:1.5}
+.quiz-review-row small{display:block;font-size:7px;color:#95a3c2;margin-top:3px}
+.quiz-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:17px}
+.quiz-result-actions button{font-size:8px;padding:9px 12px}
+
+@media(max-width:1000px){
+  .planetarium-main-grid{grid-template-columns:1fr}
+  .planetarium-detail-column{display:grid;grid-template-columns:1.1fr .9fr;align-items:start}
+  .quiz-launch-grid,.quiz-active-grid{grid-template-columns:1fr}
+  .quiz-side-stack{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .planetarium-intro{padding:15px;align-items:flex-start}
+  .planetarium-intro-badge{padding:8px 10px}
+  .planetarium-intro-badge>span{font-size:14px}
+  .planetarium-stage-card{padding:10px}
+  .planetarium-stage{height:290px}
+  .planetarium-stage-hint{font-size:5px}
+  .planetarium-controls{align-items:flex-start;flex-direction:column}
+  .planet-speed-control{width:100%;justify-content:space-between}
+  .planet-speed-control input{flex:1}
+  .planet-selector{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .planetarium-detail-column{grid-template-columns:1fr}
+  .quiz-galaxy-banner{min-height:150px;padding:16px}
+  .quiz-galaxy-art{width:110px;height:115px;opacity:.75;margin-right:-12px}
+  .quiz-galaxy-planet{width:57px;height:57px;left:29px;top:28px}
+  .quiz-galaxy-orbit{width:112px;height:76px;left:0;top:19px}
+  .quiz-galaxy-orbit.orbit-two{width:118px;height:55px;left:-4px;top:27px}
+  .quiz-galaxy-banner-stats{gap:8px}
+  .quiz-galaxy-banner-stats span{font-size:6px}
+  .quiz-config-card,.quiz-arena-card{padding:13px}
+  .quiz-category-grid{grid-template-columns:1fr 1fr}
+  .quiz-category-option{padding:8px;grid-template-columns:29px 1fr;column-gap:7px}
+  .quiz-category-option>span{width:28px;height:28px}
+  .quiz-category-option strong{font-size:7px}
+  .quiz-category-option small{font-size:6px}
+  .quiz-difficulty-grid{gap:5px}
+  .quiz-difficulty-grid button{padding:8px}
+  .quiz-difficulty-grid strong{font-size:7px}
+  .quiz-difficulty-grid small{font-size:6px}
+  .quiz-difficulty-grid em{font-size:5px}
+  .quiz-launch-footer{align-items:flex-start;flex-direction:column}
+  .quiz-launch-footer .button-primary{width:100%;justify-content:center}
+  .quiz-side-stack{grid-template-columns:1fr}
+  .quiz-answer-grid{grid-template-columns:1fr}
+  .quiz-answer-option{min-height:47px}
+  .quiz-results-card{padding:15px}
+  .quiz-result-metrics{gap:5px}
+  .quiz-result-metrics>div{padding:9px 5px}
+  .quiz-result-metrics strong{font-size:17px}
+  .quiz-review-heading{align-items:flex-start;flex-direction:column}
+  .planetarium-stage-caption{font-size:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .planet-detail-orb,.quiz-galaxy-planet,.quiz-galaxy-orbit{animation:none!important}
+}
