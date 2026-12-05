@@ -7901,3 +7901,14 @@ button:focus-visible,input:focus-visible,select:focus-visible {
   .subject-hub-grid { grid-template-columns:1fr; }
   .subject-hub-side { min-width:0; }
 }
+
+
+/* Progress-driven dashboard details */
+.mission-progress-copy{font-size:7px;letter-spacing:.25px;color:#9eacd0;margin:8px 0 0;padding:7px 9px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid rgba(155,173,231,.09)}
+.dashboard-activity-list{display:grid;gap:0;margin:12px 0 8px}
+.dashboard-activity-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.dashboard-activity-list>div:last-child{border-bottom:0}
+.dashboard-activity-list span{font-size:8px;color:#94a2c2}
+.dashboard-activity-list strong{font-family:"Space Grotesk",sans-serif;font-size:11px;color:#e4e9ff;font-variant-numeric:tabular-nums}
+.math-reward-note{display:block;margin:10px 0 2px;color:#9eacd0;font-size:8px;line-height:1.6}
+@media(max-width:620px){.mission-progress-copy{font-size:6px}.dashboard-activity-list>div{padding:8px 0}.dashboard-activity-list span{font-size:7px}}
