@@ -897,7 +897,7 @@ function App() {
     if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={navigateTo} /><BiologyLab addXp={addXp} /></>;
     if (view === "chemistry") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><SubjectLanding subject="chemistry" addXp={addXp} /></>;
     if (view === "english") return <><ZoneHeader zone={destinations[7]} setView={navigateTo} /><SubjectLanding subject="english" addXp={addXp} /></>;
-    if (view === "planetarium") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
+    if (view === "planetarium") return <><ZoneHeader zone={destinations[8]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
     if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={navigateTo} /><MathArena addXp={addXp} /></>;
     if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={navigateTo} /><FocusMode progress={progress} addXp={addXp} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={navigateTo} />;
