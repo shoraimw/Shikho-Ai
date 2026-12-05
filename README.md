@@ -15,12 +15,14 @@ This repository contains a **frontend prototype** built with React and Vite.
 
 ### Implemented experiences
 
-- **Cinematic learning universe:** layered starfields, animated auroras, shooting stars, rotating 3D-inspired planets, orbital satellites, glowing portals, and depth-based hover/route transitions.
+- **Cinematic learning universe:** layered starfields, animated auroras, shooting stars, glowing portals, and depth-based hover/route transitions.
+- **Three.js Planetarium:** real-time WebGL planets (Mercury, Earth, Jupiter, Saturn), procedural surface textures, Saturn's rings, orbital paths, click-to-inspect planet profiles, speed controls, pause/resume, and discovery XP.
 - **Science Lab:** adjustable force and mass controls with a live Newton's second-law calculation and animated object movement.
 - **Biology Cell Lab:** an interactive animal-cell model with selectable organelles, explanations, analogies, and exploration rewards.
 - **Math Arena:** multi-question practice with answer validation, worked explanations, and a score summary.
 - **Alo study companion:** Bangla/English language toggle, topic-specific sample explanations, quick prompts, and chat-style interaction.
-- **Daily quests:** a mixed-subject knowledge check with feedback and demo XP rewards.
+- **Quiz Galaxy:** timed subject-based challenges in Physics, Biology, Mathematics, and Digital Skills; three difficulty levels; hints; 50:50 power-up; combo streaks; instant explanations; answer review; weak-topic recommendations; and local best-score tracking.
+- **Demo league:** sample leaderboard entries are explicitly labelled as local prototype data, not live player rankings.
 - **Memory Garden:** flip-style flashcards, active-recall prompts, and deck progress.
 - **Focus Mode:** 15-, 25-, and 45-minute focus sessions with pause, reset, and completion rewards.
 - **Progress Observatory:** XP, learning streak, skill indicators, achievements, and next-step suggestions.
@@ -50,9 +52,10 @@ To create a production build, run `npm run build`, then `npm run preview`.
 
 - React 18
 - Vite 6
+- Three.js for interactive WebGL planetary scenes
 - Framer Motion for transitions and motion
 - Lucide React for icons
-- CSS with responsive layouts, gradients, animations, and 3D-inspired effects
+- CSS with responsive layouts, gradients, animations, and UI polish around the 3D scene
 - Browser localStorage for prototype progress
 
 ## AI and third-party tool disclosure
