@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import PlanetariumScene, { PLANETS } from "./PlanetariumScene.jsx";
 import {
   Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Award,
-  BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, ChevronRight,
-  CircleHelp, Clock3, Compass, Flame, FlaskConical, GraduationCap, Heart,
-  Home, Lightbulb, LockKeyhole, Menu, MessageCircle, Microscope, Pause,
-  Play, Plus, RotateCcw, Search, Send, Settings2, ShieldCheck, Sparkles,
+  Atom, BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, ChevronRight,
+  CircleHelp, Clock3, Compass, Flame, FlaskConical, Gauge, Globe, GraduationCap, Heart,
+  Home, Lightbulb, LockKeyhole, Medal, Menu, MessageCircle, Microscope, Orbit, Pause,
+  Play, Plus, Rocket, RotateCcw, Search, Send, Settings2, ShieldCheck, Sparkles,
   Star, Target, Timer, Trophy, Volume2, X, Zap
 } from "lucide-react";
 
@@ -13,9 +14,10 @@ const destinations = [
   { id: "science", title: "Science Lab", subtitle: "Experiment beyond the textbook", icon: FlaskConical, color: "cyan", eyebrow: "INTERACTIVE SIMULATION", xp: 120, status: "In progress" },
   { id: "math", title: "Math Arena", subtitle: "Turn problems into power-ups", icon: Brain, color: "violet", eyebrow: "PUZZLE DIMENSION", xp: 90, status: "Ready" },
   { id: "mentor", title: "Alo AI Mentor", subtitle: "Ask freely. Learn deeply.", icon: Sparkles, color: "pink", eyebrow: "YOUR STUDY COMPANION", xp: 0, status: "Always open" },
-  { id: "challenge", title: "Challenge Zone", subtitle: "Daily quests and skill checks", icon: Target, color: "orange", eyebrow: "DAILY QUESTS", xp: 120, status: "New quest" },
+  { id: "challenge", title: "Quiz Galaxy", subtitle: "Timed challenges, power-ups and mastery", icon: Target, color: "orange", eyebrow: "QUIZ ARENA", xp: 120, status: "New challenge" },
   { id: "flashcards", title: "Memory Garden", subtitle: "Remember more, revise smarter", icon: Bookmark, color: "green", eyebrow: "SMART REVISION", xp: 40, status: "3 decks" },
-  { id: "biology", title: "Biology Cell Lab", subtitle: "Explore the building blocks of life", icon: Microscope, color: "green", eyebrow: "BIOLOGY EXPLORER", xp: 70, status: "Interactive model" }
+  { id: "biology", title: "Biology Cell Lab", subtitle: "Explore the building blocks of life", icon: Microscope, color: "green", eyebrow: "BIOLOGY EXPLORER", xp: 70, status: "Interactive model" },
+  { id: "planetarium", title: "3D Planetarium", subtitle: "Explore worlds in an interactive solar system", icon: Orbit, color: "violet", eyebrow: "3D SPACE EXPLORER", xp: 100, status: "4 worlds to discover" }
 ];
 
 const lessons = [
@@ -39,8 +41,9 @@ const flashcards = [
 const navItems = [
   { id: "dashboard", label: "Universe", icon: Home },
   { id: "learning", label: "Learning path", icon: BookOpen },
-  { id: "quests", label: "Daily quests", icon: Trophy },
+  { id: "quests", label: "Quiz Galaxy", icon: Trophy },
   { id: "flashcards", label: "Memory garden", icon: Bookmark },
+  { id: "planetarium", label: "3D Planetarium", icon: Orbit },
   { id: "mentor", label: "Ask Alo", icon: Sparkles }
 ];
 
@@ -105,7 +108,7 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress, learnerNa
         <nav className="side-nav">
           {navItems.map((item) => {
             const Icon = item.icon;
-            return <button key={item.id} className={"side-link" + (view === item.id ? " active" : "")} onClick={() => { setView(item.id); setMobileOpen(false); }}><Icon size={17} /><span>{item.label}</span>{item.id === "quests" && <i className="side-new-dot" />}</button>;
+            return <button key={item.id} className={"side-link" + (view === item.id || (item.id === "quests" && view === "challenge") ? " active" : "")} onClick={() => { setView(item.id); setMobileOpen(false); }}><Icon size={17} /><span>{item.label}</span>{item.id === "quests" && <i className="side-new-dot" />}</button>;
           })}
         </nav>
         <div className="sidebar-label explore-label">EXPLORE WORLDS</div>
@@ -166,7 +169,7 @@ function WorldMap({ setView }) {
     { id: "science", label: "Science Lab", hint: "Experiment & discover", icon: FlaskConical, className: "world-science", color: "cyan", number: "01" },
     { id: "math", label: "Math Arena", hint: "Solve the unknown", icon: Brain, className: "world-math", color: "violet", number: "02" },
     { id: "mentor", label: "Alo Mentor", hint: "Ask anything", icon: Sparkles, className: "world-mentor", color: "pink", number: "03" },
-    { id: "challenge", label: "Challenge Zone", hint: "Prove your mastery", icon: Trophy, className: "world-challenge", color: "orange", number: "04" },
+    { id: "challenge", label: "Quiz Galaxy", hint: "Timed boss battles", icon: Trophy, className: "world-challenge", color: "orange", number: "04" },
     { id: "flashcards", label: "Memory Garden", hint: "Remember more", icon: Bookmark, className: "world-memory", color: "green", number: "05" },
     { id: "biology", label: "Biology Cell Lab", hint: "Explore living cells", icon: Microscope, className: "world-biology", color: "green", number: "06" }
   ];
@@ -179,10 +182,11 @@ function WorldMap({ setView }) {
       <motion.div className="scene-satellite satellite-left" animate={{ y: [0, -9, 0], rotate: [0, 18, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}><span /></motion.div>
       <motion.div className="scene-satellite satellite-right" animate={{ y: [0, 8, 0], rotate: [0, -14, 0] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}><span /></motion.div>
       <div className="orbit orbit-horizontal" /><div className="orbit orbit-vertical" /><div className="orbit orbit-diagonal" />
-      <motion.div className="universe-core" animate={{ y: [0, -9, 0], rotate: [0, 2, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
-        <div className="core-halo" /><div className="core-planet"><div className="planet-continent continent-a" /><div className="planet-continent continent-b" /><div className="planet-cloud cloud-a" /><div className="planet-cloud cloud-b" /><div className="planet-shine" /></div>
-        <div className="core-ring ring-one" /><div className="core-ring ring-two" /><div className="core-label"><Sparkles size={12} /> YOUR UNIVERSE</div>
-      </motion.div>
+      <motion.button type="button" className="universe-core" onClick={() => setView("planetarium")} aria-label="Open the interactive 3D planetarium" whileHover={{ scale: 1.045 }} animate={{ y: [0, -7, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
+        <div className="core-halo" /><PlanetariumScene compact />
+        <div className="core-ring ring-one" /><div className="core-ring ring-two" />
+        <div className="core-label"><Orbit size={12} /> OPEN 3D PLANETARIUM</div>
+      </motion.button>
       {nodes.map((node, index) => {
         const Icon = node.icon;
         return <motion.button key={node.id} className={"world-portal " + node.className} onClick={() => setView(node.id)} initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1, y: [0, index % 2 ? -7 : 7, 0] }} transition={{ opacity: { delay: .15 + index * .1 }, scale: { delay: .15 + index * .1, type: "spring" }, y: { delay: index * .2, duration: 5 + index * .5, repeat: Infinity, ease: "easeInOut" } }} style={{ transformPerspective: 900 }} whileHover={{ scale: 1.1, y: -9, rotateX: -3, rotateY: index % 2 ? -4 : 4 }}>
@@ -404,26 +408,281 @@ function MentorRoom() {
     <div className="chat-window glass-card"><div className="chat-header"><div className="chat-identity"><span className="chat-avatar"><Sparkles size={17} /></span><div><strong>Chat with Alo</strong><small><i /> READY TO EXPLORE</small></div></div><div className="language-switch"><button className={language === "bn" ? "active" : ""} onClick={() => setLanguage("bn")}>বাংলা</button><button className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")}>EN</button></div></div><div className="chat-thread">{messages.map((message, index) => <motion.div className={"chat-bubble-row " + message.from} key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}><span className="chat-bubble-avatar">{message.from === "alo" ? <Sparkles size={13} /> : "E"}</span><div className="chat-bubble"><small>{message.from === "alo" ? "ALO" : "YOU"}</small><p>{message.text}</p></div></motion.div>)}{thinking && <div className="chat-bubble-row"><span className="chat-bubble-avatar"><Sparkles size={13} /></span><div className="typing-indicator"><i /><i /><i /></div></div>}</div><div className="quick-prompts">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div><form className="chat-composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={language === "bn" ? "যেকোনো প্রশ্ন করো..." : "Ask anything you're curious about..."} /><button type="submit" disabled={!draft.trim() || thinking} aria-label="Send message"><Send size={16} /></button></form><div className="chat-footer-note"><LockKeyhole size={11} /> Your demo conversation stays in this browser session.</div></div></div>;
 }
 
+
+function Planetarium({ addXp, setView }) {
+  const [selectedId, setSelectedId] = useState("earth");
+  const [visited, setVisited] = useState(["earth"]);
+  const [speed, setSpeed] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const selected = PLANETS.find((planet) => planet.id === selectedId) || PLANETS[1];
+
+  function visitPlanet(id) {
+    setSelectedId(id);
+    if (visited.includes(id)) return;
+    setVisited((current) => [...current, id]);
+    addXp(15, "planet");
+  }
+
+  return <div className="zone-content planetarium-layout">
+    <div className="planetarium-intro glass-card">
+      <div>
+        <span className="eyebrow"><span className="live-dot" /> INTERACTIVE 3D SOLAR SYSTEM</span>
+        <h2>Space is your classroom.</h2>
+        <p>Choose a planet, inspect its world, and discover the science behind our cosmic neighbourhood.</p>
+      </div>
+      <div className="planetarium-intro-badge"><Orbit size={18} /><span>{visited.length} / {PLANETS.length}<small>WORLDS EXPLORED</small></span></div>
+    </div>
+
+    <div className="planetarium-main-grid">
+      <section className="planetarium-stage-card glass-card">
+        <div className="planetarium-stage-head">
+          <div><span className="eyebrow">THE SOLAR SYSTEM</span><strong>Planetary explorer <i className="planetarium-live-dot" /></strong></div>
+          <span className="planetarium-stage-hint">CLICK A PLANET TO INSPECT</span>
+        </div>
+        <div className="planetarium-stage">
+          <div className="planetarium-stage-glow" />
+          <div className="planetarium-stage-stars" />
+          <PlanetariumScene selectedPlanet={selectedId} onSelect={visitPlanet} speed={speed} paused={paused} />
+          <div className="planetarium-stage-caption"><span>NOT TO SCALE</span><span>INTERACTIVE MODEL · ORBIT SPEED SIMULATION</span></div>
+        </div>
+        <div className="planetarium-controls">
+          <button className="planetarium-play" onClick={() => setPaused((value) => !value)}>{paused ? <Play size={14} /> : <Pause size={14} />}{paused ? "Resume orbits" : "Pause orbits"}</button>
+          <div className="planet-speed-control"><label htmlFor="planet-speed">ORBIT SPEED</label><input id="planet-speed" type="range" min="0.3" max="2.5" step="0.1" value={speed} onChange={(event) => setSpeed(Number(event.target.value))} /><strong>{speed.toFixed(1)}×</strong></div>
+        </div>
+        <div className="planet-selector">
+          {PLANETS.map((planet) => <button key={planet.id} className={selectedId === planet.id ? "active" : ""} onClick={() => visitPlanet(planet.id)}><span style={{ background: planet.color }} />{planet.name}{visited.includes(planet.id) && <Check size={12} />}</button>)}
+        </div>
+      </section>
+
+      <aside className="planetarium-detail-column">
+        <motion.div className="planet-detail-card glass-card" key={selected.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="planet-detail-top"><span className="eyebrow">PLANET PROFILE</span><span className="planet-profile-index">0{PLANETS.findIndex((planet) => planet.id === selected.id) + 1} / 04</span></div>
+          <div className="planet-detail-orb" style={{ "--planet-color": selected.color }}><i /><b /></div>
+          <span className="planet-detail-type">{selected.type}</span>
+          <h3>{selected.name}</h3>
+          <p className="planet-detail-subtitle">{selected.subtitle}</p>
+          <p className="planet-detail-fact">{selected.fact}</p>
+          <div className="planet-stats">
+            <div><span>FROM THE SUN</span><strong>{selected.distance}</strong></div>
+            <div><span>ONE ORBIT</span><strong>{selected.year}</strong></div>
+          </div>
+          <div className="planet-mission"><span><Target size={13} /> EXPLORER MISSION</span><p>{selected.mission}</p></div>
+          <div className="planet-earned">{visited.includes(selected.id) ? <><CheckCircle2 size={14} /> WORLD DISCOVERED</> : <><Sparkles size={14} /> DISCOVER THIS WORLD · +15 XP</>}</div>
+        </motion.div>
+        <div className="planetarium-side-card glass-card">
+          <span className="eyebrow">READY FOR A KNOWLEDGE CHECK?</span>
+          <strong>Turn your space discoveries into XP.</strong>
+          <p>Test your science knowledge in a timed challenge with hints and power-ups.</p>
+          <button className="button-primary" onClick={() => setView("challenge")}>Enter Quiz Galaxy <Rocket size={15} /></button>
+        </div>
+      </aside>
+    </div>
+  </div>;
+}
+
+const quizBank = [
+  { id: "p1", category: "physics", subject: "PHYSICS", level: "explorer", topic: "Units and forces", q: "Which quantity is measured in newtons (N)?", options: ["Mass", "Force", "Velocity", "Time"], answer: 1, why: "The newton (N) is the SI derived unit of force.", hint: "Think about the unit used in Newton's second law." },
+  { id: "p2", category: "physics", subject: "PHYSICS", level: "explorer", topic: "Acceleration", q: "A 4 kg object experiences a net force of 20 N. What is its acceleration?", options: ["2 m/s²", "4 m/s²", "5 m/s²", "8 m/s²"], answer: 2, why: "Newton's second law gives a = F ÷ m = 20 ÷ 4 = 5 m/s².", hint: "Divide the net force by the mass." },
+  { id: "b1", category: "biology", subject: "BIOLOGY", level: "explorer", topic: "Cell structure", q: "Which cell structure contains most of the genetic material in an animal cell?", options: ["Nucleus", "Cell membrane", "Cytoplasm", "Ribosome"], answer: 0, why: "The nucleus stores most of a eukaryotic cell's DNA.", hint: "It is often called the cell's control centre." },
+  { id: "b2", category: "biology", subject: "BIOLOGY", level: "explorer", topic: "Cell organelles", q: "Which organelle releases much of the usable energy for a cell?", options: ["Vacuole", "Cell wall", "Mitochondrion", "Nucleus"], answer: 2, why: "Mitochondria carry out cellular respiration and release usable energy.", hint: "Its nickname is the powerhouse of the cell." },
+  { id: "m1", category: "maths", subject: "MATHEMATICS", level: "explorer", topic: "Percentages", q: "What is 15% of 200?", options: ["15", "20", "30", "45"], answer: 2, why: "15% = 0.15, and 0.15 × 200 = 30.", hint: "Convert 15% into 0.15, then multiply." },
+  { id: "m2", category: "maths", subject: "MATHEMATICS", level: "explorer", topic: "Linear equations", q: "Solve: 3x + 5 = 17.", options: ["x = 3", "x = 4", "x = 5", "x = 6"], answer: 1, why: "Subtract 5 to get 3x = 12, then divide by 3. So x = 4.", hint: "Undo addition first, then multiplication." },
+  { id: "d1", category: "digital", subject: "DIGITAL SKILLS", level: "explorer", topic: "Online safety", q: "What is phishing?", options: ["A type of computer memory", "A trick to steal sensitive information", "A faster internet connection", "A file compression method"], answer: 1, why: "Phishing uses deceptive messages or websites to trick people into revealing information.", hint: "It often arrives as a fake message pretending to be trustworthy." },
+  { id: "d2", category: "digital", subject: "DIGITAL SKILLS", level: "explorer", topic: "Web security", q: "What does the padlock in an HTTPS browser address mainly indicate?", options: ["The website is always honest", "The connection is encrypted", "The page has no advertisements", "The device has antivirus"], answer: 1, why: "HTTPS encrypts data sent between the browser and website. It does not guarantee that a site is trustworthy.", hint: "Think about protecting information while it travels." },
+
+  { id: "p3", category: "physics", subject: "PHYSICS", level: "challenger", topic: "Newton's second law", q: "A 3 kg trolley is pushed with a net force of 18 N. What is its acceleration?", options: ["3 m/s²", "6 m/s²", "9 m/s²", "15 m/s²"], answer: 1, why: "a = F ÷ m = 18 ÷ 3 = 6 m/s².", hint: "Use a = F ÷ m." },
+  { id: "p4", category: "physics", subject: "PHYSICS", level: "challenger", topic: "Acceleration", q: "A cyclist's velocity changes from 4 m/s to 16 m/s in 3 seconds. What is the average acceleration?", options: ["3 m/s²", "4 m/s²", "6 m/s²", "12 m/s²"], answer: 1, why: "a = (final velocity − initial velocity) ÷ time = (16 − 4) ÷ 3 = 4 m/s².", hint: "Find the change in velocity, then divide by time." },
+  { id: "b3", category: "biology", subject: "BIOLOGY", level: "challenger", topic: "Plant cells", q: "Which organelle captures light energy for photosynthesis?", options: ["Mitochondrion", "Chloroplast", "Ribosome", "Nucleus"], answer: 1, why: "Chloroplasts contain chlorophyll and are the main site of photosynthesis in plant cells.", hint: "It contains the green pigment chlorophyll." },
+  { id: "b4", category: "biology", subject: "BIOLOGY", level: "challenger", topic: "Protein synthesis", q: "What is the main job of a ribosome?", options: ["Store water", "Build proteins", "Control entry to the cell", "Store DNA"], answer: 1, why: "Ribosomes translate messenger RNA instructions to assemble proteins.", hint: "Think of the cell's tiny protein factory." },
+  { id: "m3", category: "maths", subject: "MATHEMATICS", level: "challenger", topic: "Geometry", q: "A triangle has a base of 10 cm and a height of 6 cm. What is its area?", options: ["16 cm²", "30 cm²", "60 cm²", "120 cm²"], answer: 1, why: "Area = ½ × base × height = ½ × 10 × 6 = 30 cm².", hint: "Use half of base multiplied by height." },
+  { id: "m4", category: "maths", subject: "MATHEMATICS", level: "challenger", topic: "Ratio", q: "Two numbers are in the ratio 2:3 and add up to 25. What is the smaller number?", options: ["5", "10", "12", "15"], answer: 1, why: "There are 5 equal parts. Each part is 25 ÷ 5 = 5, so the smaller number is 2 × 5 = 10.", hint: "Add the ratio parts before finding one part." },
+  { id: "d3", category: "digital", subject: "DIGITAL SKILLS", level: "challenger", topic: "Account security", q: "What is the main purpose of two-factor authentication (2FA)?", options: ["Make a password shorter", "Add a second proof of identity", "Increase download speed", "Hide browser history"], answer: 1, why: "2FA adds another verification step, so a password alone is not enough to access an account.", hint: "It combines two different kinds of proof." },
+  { id: "d4", category: "digital", subject: "DIGITAL SKILLS", level: "challenger", topic: "Networking", q: "What does DNS mainly do?", options: ["Translate domain names into IP addresses", "Encrypt every file on a computer", "Create website designs", "Increase screen resolution"], answer: 0, why: "The Domain Name System helps devices find services by translating domain names into IP addresses.", hint: "It works like an address book for the internet." },
+
+  { id: "p5", category: "physics", subject: "PHYSICS", level: "master", topic: "Momentum", q: "A 2 kg object speeds up from rest to 8 m/s. What is its change in momentum?", options: ["4 kg·m/s", "8 kg·m/s", "16 kg·m/s", "32 kg·m/s"], answer: 2, why: "Change in momentum = m(v − u) = 2 × (8 − 0) = 16 kg·m/s.", hint: "Momentum equals mass multiplied by velocity." },
+  { id: "p6", category: "physics", subject: "PHYSICS", level: "master", topic: "Work and energy", q: "A 10 N force moves an object 3 m in the same direction as the force. How much work is done?", options: ["3 J", "10 J", "13 J", "30 J"], answer: 3, why: "Work = force × displacement in the direction of the force = 10 × 3 = 30 J.", hint: "For a force in the direction of motion, W = F × d." },
+  { id: "b5", category: "biology", subject: "BIOLOGY", level: "master", topic: "Genetics", q: "In DNA, which base normally pairs with adenine?", options: ["Cytosine", "Guanine", "Thymine", "Uracil"], answer: 2, why: "In DNA, adenine pairs with thymine; cytosine pairs with guanine.", hint: "Remember the DNA pairs A–T and C–G." },
+  { id: "b6", category: "biology", subject: "BIOLOGY", level: "master", topic: "Cell transport", q: "What is osmosis?", options: ["Movement of water across a selectively permeable membrane", "Production of proteins", "Breakdown of glucose", "Movement of oxygen by active transport"], answer: 0, why: "Osmosis is the net movement of water through a selectively permeable membrane from higher water potential to lower water potential.", hint: "It is a special type of diffusion involving water." },
+  { id: "m5", category: "maths", subject: "MATHEMATICS", level: "master", topic: "Algebra", q: "If 2x + 3 = 17, what is the value of x?", options: ["5", "6", "7", "10"], answer: 2, why: "Subtract 3: 2x = 14. Divide by 2: x = 7.", hint: "Isolate the term containing x." },
+  { id: "m6", category: "maths", subject: "MATHEMATICS", level: "master", topic: "Probability", q: "A fair six-sided die is rolled once. What is the probability of getting an even number?", options: ["1/6", "1/3", "1/2", "2/3"], answer: 2, why: "The even outcomes are 2, 4 and 6: three favourable outcomes out of six, so 3/6 = 1/2.", hint: "Count the even faces, then divide by all possible faces." },
+  { id: "d5", category: "digital", subject: "DIGITAL SKILLS", level: "master", topic: "Password safety", q: "Which is the strongest password practice?", options: ["Reuse one complex password everywhere", "Use a unique long password for each account", "Use your birthday with a symbol", "Share passwords with a friend"], answer: 1, why: "Unique, long passwords reduce the risk that one compromised account exposes others. A password manager can help.", hint: "Think about what happens if one website is breached." },
+  { id: "d6", category: "digital", subject: "DIGITAL SKILLS", level: "master", topic: "Privacy", q: "Why should you check app permissions?", options: ["To give every app full access", "To limit access to data and features an app actually needs", "To make the phone battery larger", "To remove all software updates"], answer: 1, why: "Reviewing permissions helps limit unnecessary access to your location, camera, microphone and other data.", hint: "Only grant access that makes sense for the app's purpose." }
+];
+
+const quizCategories = [
+  { id: "mixed", label: "Mixed universe", detail: "A little of everything", icon: Globe, color: "violet" },
+  { id: "physics", label: "Physics", detail: "Forces, motion & energy", icon: Atom, color: "cyan" },
+  { id: "biology", label: "Biology", detail: "Cells, life & genetics", icon: Microscope, color: "green" },
+  { id: "maths", label: "Mathematics", detail: "Logic, numbers & patterns", icon: Brain, color: "orange" },
+  { id: "digital", label: "Digital skills", detail: "Internet & cyber safety", icon: ShieldCheck, color: "pink" }
+];
+
+const quizDifficulties = [
+  { id: "explorer", label: "Explorer", detail: "Warm up", reward: "20 XP / correct" },
+  { id: "challenger", label: "Challenger", detail: "Think deeper", reward: "30 XP / correct" },
+  { id: "master", label: "Mastermind", detail: "Prove your mastery", reward: "40 XP / correct" }
+];
+
 function ChallengeZone({ addXp, progress }) {
+  const [category, setCategory] = useState("mixed");
+  const [difficulty, setDifficulty] = useState("explorer");
+  const [runId, setRunId] = useState(0);
+  const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState(-1);
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const questions = [
-    { subject: "PHYSICS", q: "Which quantity is measured in newtons (N)?", options: ["Mass", "Force", "Velocity", "Time"], answer: 1, why: "The newton (N) is the SI unit of force." },
-    { subject: "BIOLOGY", q: "Which part of a cell contains most of its genetic material?", options: ["Nucleus", "Cell membrane", "Cytoplasm", "Vacuole"], answer: 0, why: "The nucleus contains most of the cell's DNA in eukaryotic cells." },
-    { subject: "MATHEMATICS", q: "What is 15% of 200?", options: ["15", "20", "30", "45"], answer: 2, why: "15% = 0.15, and 0.15 × 200 = 30." }
-  ];
+  const [secondsLeft, setSecondsLeft] = useState(25);
+  const [answers, setAnswers] = useState([]);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [hintOpen, setHintOpen] = useState(false);
+  const [fiftyUsed, setFiftyUsed] = useState(false);
+  const [hiddenOptions, setHiddenOptions] = useState([]);
+  const [bestScore, setBestScore] = useState(() => Number(window.localStorage.getItem("shikho-quiz-best") || 0));
+
+  const questions = useMemo(() => {
+    const pool = quizBank.filter((question) => question.level === difficulty && (category === "mixed" || question.category === category));
+    return pool.sort(() => Math.random() - 0.5).slice(0, category === "mixed" ? 5 : 2);
+  }, [category, difficulty, runId]);
   const current = questions[index];
-  function submit() { if (choice < 0 || answered) return; setAnswered(true); if (choice === current.answer) setScore((s) => s + 1); }
-  function next() {
-    if (index === questions.length - 1) { setFinished(true); addXp(60, "quest"); return; }
-    setIndex((i) => i + 1); setChoice(-1); setAnswered(false);
+
+  useEffect(() => {
+    if (!started || finished || answered) return undefined;
+    if (secondsLeft <= 0) {
+      setAnswered(true);
+      setAnswers((currentAnswers) => [...currentAnswers, { question: current, selected: -1, correct: false, timedOut: true }]);
+      setCombo(0);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setSecondsLeft((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [started, finished, answered, secondsLeft, index, current]);
+
+  function startQuiz() {
+    setRunId((value) => value + 1);
+    setIndex(0); setChoice(-1); setAnswered(false); setScore(0); setFinished(false);
+    setSecondsLeft(25); setAnswers([]); setCombo(0); setBestCombo(0);
+    setHintOpen(false); setFiftyUsed(false); setHiddenOptions([]);
+    setStarted(true);
   }
-  function reset() { setIndex(0); setChoice(-1); setAnswered(false); setScore(0); setFinished(false); }
-  return <div className="zone-content challenge-layout"><div className="challenge-banner glass-card"><div><span className="eyebrow">DAILY QUEST · MIXED SUBJECTS</span><h2>Three questions. One sharper mind.</h2><p>Test what you know and earn experience for showing up.</p><div className="quest-reward-row"><span><Zap size={13} /> 60 XP</span><span><Clock3 size={13} /> 3–5 MIN</span><span><Star size={13} /> FOUNDATION</span></div></div><div className="challenge-trophy"><Trophy size={54} /></div></div>
-    <div className="quest-quiz glass-card">{!finished ? <><div className="quiz-topline"><span>QUESTION {index + 1} / {questions.length}</span><span>{score} CORRECT SO FAR</span></div><div className="quiz-step-track"><i style={{ width: ((index + 1) / questions.length * 100) + "%" }} /></div><span className="quiz-subject">{current.subject} · DAILY KNOWLEDGE CHECK</span><h3>{current.q}</h3><div className="quest-options">{current.options.map((option, i) => <button key={option} className={"quest-option" + (choice === i ? " selected" : "") + (answered && i === current.answer ? " correct" : "") + (answered && choice === i && choice !== current.answer ? " incorrect" : "")} onClick={() => !answered && setChoice(i)}><span>{String.fromCharCode(65 + i)}</span>{option}<i>{answered && i === current.answer ? <CheckCircle2 size={17} /> : choice === i ? "●" : "○"}</i></button>)}</div>{answered && <div className="quest-feedback"><strong>{choice === current.answer ? "Correct! Great thinking." : "Good try — here's why."}</strong><p>{current.why}</p></div>}<div className="quest-quiz-actions">{!answered ? <button className="button-primary" disabled={choice < 0} onClick={submit}>Check answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={next}>{index === questions.length - 1 ? "Finish quest" : "Next question"} <ArrowRight size={15} /></button>}</div></> : <div className="quest-complete"><div className="complete-burst"><Sparkles size={36} /></div><span className="eyebrow">QUEST COMPLETE</span><h2>{score} / {questions.length} correct</h2><p>You showed up, tried, and learned. That's a win.</p><div className="earned-xp"><Zap size={15} /> +60 XP earned</div><button className="button-primary" onClick={reset}>Play again <RotateCcw size={15} /></button></div>}</div>
+
+  function submitAnswer() {
+    if (choice < 0 || answered || !current) return;
+    const correct = choice === current.answer;
+    setAnswered(true);
+    setAnswers((currentAnswers) => [...currentAnswers, { question: current, selected: choice, correct, timedOut: false }]);
+    if (correct) {
+      setScore((value) => value + 1);
+      setCombo((value) => {
+        const nextCombo = value + 1;
+        setBestCombo((best) => Math.max(best, nextCombo));
+        return nextCombo;
+      });
+    } else {
+      setCombo(0);
+    }
+  }
+
+  function nextQuestion() {
+    if (index >= questions.length - 1) {
+      setFinished(true);
+      const earned = 15 + score * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + (score === questions.length ? 30 : 0);
+      addXp(earned, "quest");
+      if (score > bestScore) {
+        setBestScore(score);
+        window.localStorage.setItem("shikho-quiz-best", String(score));
+      }
+      return;
+    }
+    setIndex((value) => value + 1);
+    setChoice(-1); setAnswered(false); setSecondsLeft(25);
+    setHintOpen(false); setHiddenOptions([]);
+  }
+
+  function useFiftyFifty() {
+    if (fiftyUsed || answered || !current) return;
+    const wrongOptions = current.options.map((_, optionIndex) => optionIndex).filter((optionIndex) => optionIndex !== current.answer);
+    setHiddenOptions(wrongOptions.sort(() => Math.random() - 0.5).slice(0, 2));
+    setFiftyUsed(true);
+  }
+
+  function resetQuiz() {
+    setStarted(false); setFinished(false); setIndex(0); setChoice(-1); setAnswered(false);
+    setScore(0); setAnswers([]); setSecondsLeft(25); setCombo(0); setBestCombo(0);
+    setHintOpen(false); setFiftyUsed(false); setHiddenOptions([]);
+  }
+
+  const categoryLabel = quizCategories.find((item) => item.id === category)?.label || "Mixed universe";
+  const difficultyLabel = quizDifficulties.find((item) => item.id === difficulty)?.label || "Explorer";
+  const accuracy = answers.length ? Math.round((score / answers.length) * 100) : 0;
+  const weakTopics = [...new Set(answers.filter((answer) => !answer.correct).map((answer) => answer.question.topic))];
+
+  return <div className="zone-content quiz-galaxy-layout">
+    <div className="quiz-galaxy-banner glass-card">
+      <div className="quiz-galaxy-banner-copy">
+        <span className="eyebrow"><span className="live-dot" /> THE KNOWLEDGE ARENA</span>
+        <h2>Enter the Quiz Galaxy.</h2>
+        <p>Pick a world, choose your difficulty, and power up your knowledge. Every correct answer moves you forward.</p>
+        <div className="quiz-galaxy-banner-stats"><span><Zap size={13} /> XP rewards</span><span><Clock3 size={13} /> 25 sec / question</span><span><Medal size={13} /> Mastery streaks</span></div>
+      </div>
+      <div className="quiz-galaxy-art"><div className="quiz-galaxy-orbit orbit-one" /><div className="quiz-galaxy-orbit orbit-two" /><div className="quiz-galaxy-planet"><i /><b /></div><span className="quiz-galaxy-star star-one">✦</span><span className="quiz-galaxy-star star-two">✧</span><span className="quiz-galaxy-star star-three">✦</span></div>
+    </div>
+
+    {!started ? <div className="quiz-launch-grid">
+      <section className="quiz-config-card glass-card">
+        <div className="quiz-config-heading"><div><span className="eyebrow">MISSION SETUP</span><h3>Choose your challenge</h3></div><span className="mini-badge">BEST: {bestScore} / 5</span></div>
+        <span className="quiz-config-label">01 · SELECT A LEARNING WORLD</span>
+        <div className="quiz-category-grid">
+          {quizCategories.map((item) => {
+            const Icon = item.icon;
+            return <button key={item.id} className={"quiz-category-option " + item.color + (category === item.id ? " active" : "")} onClick={() => setCategory(item.id)}><span><Icon size={19} /></span><strong>{item.label}</strong><small>{item.detail}</small>{category === item.id && <CheckCircle2 size={15} className="quiz-selected-check" />}</button>;
+          })}
+        </div>
+        <span className="quiz-config-label">02 · SET YOUR DIFFICULTY</span>
+        <div className="quiz-difficulty-grid">
+          {quizDifficulties.map((item, i) => <button key={item.id} className={difficulty === item.id ? "active" : ""} onClick={() => setDifficulty(item.id)}><span className={"difficulty-gem gem-" + i}>{i === 0 ? "✦" : i === 1 ? "✧" : "★"}</span><strong>{item.label}</strong><small>{item.detail}</small><em>{item.reward}</em></button>)}
+        </div>
+        <div className="quiz-launch-footer"><div><strong>{category === "mixed" ? "5" : "2"} questions</strong><small>{categoryLabel} · {difficultyLabel} mode</small></div><button className="button-primary" onClick={startQuiz}>Launch challenge <Rocket size={16} /></button></div>
+      </section>
+      <aside className="quiz-side-stack">
+        <div className="quiz-powerup-card glass-card"><span className="eyebrow">YOUR POWER-UPS</span><div><span className="powerup-icon"><Lightbulb size={16} /></span><p><strong>Smart hint</strong><small>Get a clue when a question gets tricky.</small></p></div><div><span className="powerup-icon cyan"><Zap size={16} /></span><p><strong>50:50 boost</strong><small>Remove two incorrect options once per run.</small></p></div><div><span className="powerup-icon pink"><Flame size={16} /></span><p><strong>Combo streak</strong><small>Keep answering correctly to build your streak.</small></p></div></div>
+        <div className="quiz-demo-board glass-card"><div><span className="eyebrow">GALAXY LEAGUE</span><span className="mini-badge">LOCAL DEMO</span></div><h3>Today's explorers</h3>{[{name:"Nova",xp:"980 XP",rank:"01"},{name:"Orbit",xp:"840 XP",rank:"02"},{name:"Pixel",xp:"720 XP",rank:"03"}].map((player) => <div className="demo-player" key={player.rank}><span>{player.rank}</span><strong>{player.name}</strong><small>{player.xp}</small></div>)}<p>Sample scores for the prototype — not live player rankings.</p></div>
+      </aside>
+    </div> : !finished ? <div className="quiz-active-grid">
+      <section className="quiz-arena-card glass-card">
+        <div className="quiz-arena-top"><span>QUESTION {index + 1} <i>/ {questions.length}</i></span><span className={"quiz-countdown" + (secondsLeft <= 7 ? " urgent" : "")}><Clock3 size={14} /> 00:{String(secondsLeft).padStart(2, "0")}</span></div>
+        <div className="quiz-arena-progress"><i style={{ width: ((index + 1) / questions.length * 100) + "%" }} /></div>
+        <div className="quiz-arena-meta"><span>{current.subject}</span><span>{difficultyLabel.toUpperCase()}</span><span className="quiz-combo"><Flame size={12} /> {combo} COMBO</span></div>
+        <h3>{current.q}</h3>
+        <div className="quiz-answer-grid">
+          {current.options.map((option, optionIndex) => {
+            const isHidden = hiddenOptions.includes(optionIndex);
+            const isCorrect = answered && optionIndex === current.answer;
+            const isWrong = answered && choice === optionIndex && choice !== current.answer;
+            return <button key={option} className={"quiz-answer-option" + (choice === optionIndex ? " selected" : "") + (isCorrect ? " correct" : "") + (isWrong ? " incorrect" : "")} disabled={answered || isHidden} onClick={() => setChoice(optionIndex)} style={{ opacity: isHidden ? 0.16 : 1 }}><span>{String.fromCharCode(65 + optionIndex)}</span><strong>{isHidden ? "Option removed" : option}</strong><i>{isCorrect ? <CheckCircle2 size={17} /> : isWrong ? <X size={17} /> : choice === optionIndex ? "●" : "○"}</i></button>;
+          })}
+        </div>
+        <div className="quiz-tool-row"><button onClick={() => setHintOpen((value) => !value)} disabled={hintOpen || answered}><Lightbulb size={14} /> {hintOpen ? "Hint revealed" : "Show a hint"}</button><button onClick={useFiftyFifty} disabled={fiftyUsed || answered}><Zap size={14} /> {fiftyUsed ? "50:50 used" : "50:50 boost"}</button></div>
+        {hintOpen && <div className="quiz-hint-box"><Lightbulb size={14} /><span>{current.hint}</span></div>}
+        {answered && <div className={"quiz-answer-feedback " + (answers[answers.length - 1]?.correct ? "success" : "try-again")}><strong>{answers[answers.length - 1]?.timedOut ? "Time's up — keep going!" : answers[answers.length - 1]?.correct ? "Brilliant! Correct answer." : "Good attempt. Learn from this one."}</strong><p>{current.why}</p></div>}
+        <div className="quiz-arena-footer"><span>{score} correct · {answers.length} attempted</span>{!answered ? <button className="button-primary" onClick={submitAnswer} disabled={choice < 0}>Lock answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={nextQuestion}>{index === questions.length - 1 ? "See my results" : "Next question"} <ArrowRight size={15} /></button>}</div>
+      </section>
+      <aside className="quiz-side-stack">
+        <div className="quiz-live-stats glass-card"><span className="eyebrow">YOUR RUN</span><div><strong>{score}</strong><small>CORRECT</small></div><div><strong>{combo}×</strong><small>CURRENT COMBO</small></div><div><strong>{bestCombo}×</strong><small>BEST COMBO</small></div><div className="quiz-run-xp"><Zap size={14} /><span>Earn up to <b>{questions.length * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + 45} XP</b></span></div></div>
+        <div className="quiz-side-tip glass-card"><span className="eyebrow">ALO'S TIP</span><div><Sparkles size={18} /><strong>Think it through.</strong></div><p>Read every option before locking your answer. A clear reason is better than a lucky guess.</p><span className="quiz-subject-chip">{categoryLabel.toUpperCase()}</span></div>
+      </aside>
+    </div> : <div className="quiz-results-card glass-card">
+      <div className="quiz-result-orb"><Medal size={42} /></div>
+      <span className="eyebrow">CHALLENGE COMPLETE · {difficultyLabel.toUpperCase()}</span>
+      <h2>{score} / {questions.length} correct</h2>
+      <p>{accuracy >= 80 ? "Outstanding work, explorer. Your knowledge is reaching a new orbit." : accuracy >= 50 ? "Nice effort. Review the tricky concepts and take another run." : "Every attempt teaches you something. Let's strengthen the foundations."}</p>
+      <div className="quiz-result-metrics"><div><strong>{accuracy}%</strong><small>ACCURACY</small></div><div><strong>{bestCombo}×</strong><small>BEST COMBO</small></div><div><strong>+{15 + score * (difficulty === "master" ? 40 : difficulty === "challenger" ? 30 : 20) + (score === questions.length ? 30 : 0)}</strong><small>XP EARNED</small></div></div>
+      <div className="quiz-result-recommendation"><span><Lightbulb size={15} /> YOUR NEXT STEP</span><strong>{weakTopics.length ? "Revisit: " + weakTopics.slice(0, 2).join(" and ") : "Try a harder difficulty next!"}</strong><small>{weakTopics.length ? "A focused review of these topics can help you improve your next score." : "You cleared this challenge. Raise the difficulty to keep growing."}</small></div>
+      <div className="quiz-review"><div className="quiz-review-heading"><strong>Answer review</strong><small>{answers.filter((answer) => answer.correct).length} correct · {answers.filter((answer) => !answer.correct).length} to revisit</small></div>{answers.map((answer, answerIndex) => <div className="quiz-review-row" key={answer.question.id}><span className={answer.correct ? "review-mark correct" : "review-mark wrong"}>{answer.correct ? <Check size={13} /> : <X size={13} />}</span><div><strong>{answer.question.q}</strong><small>{answer.correct ? "Correct" : "Answer: " + answer.question.options[answer.question.answer]}</small></div></div>)}</div>
+      <div className="quiz-result-actions"><button className="button-ghost" onClick={resetQuiz}><RotateCcw size={14} /> Change mission</button><button className="button-primary" onClick={startQuiz}>Play again <Rocket size={15} /></button></div>
+    </div>}
     <div className="quest-stats-row"><div><Flame size={17} /><span><strong>{progress.streak} days</strong><small>Current streak</small></span></div><div><Trophy size={17} /><span><strong>{progress.completedQuests}</strong><small>Quests completed</small></span></div><div><Zap size={17} /><span><strong>{progress.xp.toLocaleString()} XP</strong><small>Total experience</small></span></div></div>
   </div>;
 }
@@ -525,10 +784,11 @@ function App() {
     if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={setView} /><MentorRoom /></>;
     if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={setView} /><ScienceLab addXp={addXp} progress={progress} /></>;
     if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={setView} /><BiologyLab addXp={addXp} /></>;
+    if (view === "planetarium") return <><ZoneHeader zone={destinations[6]} setView={setView} /><Planetarium addXp={addXp} setView={setView} /></>;
     if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={setView} /><MathArena addXp={addXp} /></>;
     if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={setView} /><FocusMode progress={progress} addXp={addXp} /></>;
     if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
-    return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
+    return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
   }, [view, progress, searchQuery, learnerName, learnerLevel]);
   return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} learnerName={learnerName} learnerLevel={learnerLevel} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} learnerName={learnerName} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
     <AnimatePresence>{onboarding && <Onboarding onFinish={finishOnboarding} />}</AnimatePresence><AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><CheckCircle2 size={16} /> {toast}</motion.div>}</AnimatePresence>
