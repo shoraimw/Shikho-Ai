@@ -7311,3 +7311,44 @@ button:focus-visible,input:focus-visible,select:focus-visible {
     animation: none;
   }
 }
+
+
+/* Planetarium navigation and larger solar-system presentation */
+.planetarium-return-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0 2px 10px;
+}
+
+.planetarium-back {
+  min-height: 42px;
+  padding: 0 15px;
+  color: #f0edff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .1px;
+  background: rgba(139, 116, 255, .13);
+  border-color: rgba(167, 148, 255, .34);
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.planetarium-back:hover {
+  background: rgba(139, 116, 255, .22);
+  border-color: rgba(183, 167, 255, .58);
+  transform: translateY(-1px);
+}
+
+.planetarium-stage {
+  height: 410px;
+}
+
+@media (max-width: 620px) {
+  .planetarium-stage {
+    height: 330px;
+  }
+
+  .planetarium-return-row {
+    padding-bottom: 8px;
+  }
+}
