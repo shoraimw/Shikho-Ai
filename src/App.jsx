@@ -38,8 +38,17 @@ const quizQuestions = [
 
 const flashcards = [
   { front: "Acceleration", category: "PHYSICS · MOTION", back: "The rate at which velocity changes with time. Formula: a = (v − u) / t. SI unit: m/s²." },
-  { front: "Mitochondrion", category: "BIOLOGY · CELL", back: "A cell organelle that produces much of the energy used by the cell through cellular respiration." },
-  { front: "Coefficient", category: "MATHEMATICS · ALGEBRA", back: "The number multiplied by a variable. In 7x, the coefficient is 7." }
+  { front: "Mitochondrion", category: "BIOLOGY · CELL", back: "An organelle where cellular respiration releases much of the usable energy a cell needs." },
+  { front: "Coefficient", category: "MATHEMATICS · ALGEBRA", back: "The number multiplied by a variable. In 7x, the coefficient is 7." },
+  { front: "Atom", category: "CHEMISTRY · MATTER", back: "The smallest unit of an element that retains that element's chemical properties. It contains a nucleus and electrons." },
+  { front: "Ionic bond", category: "CHEMISTRY · BONDING", back: "A bond formed by electrostatic attraction between oppositely charged ions after electrons are transferred." },
+  { front: "pH scale", category: "CHEMISTRY · ACIDS & BASES", back: "A scale used to describe how acidic or alkaline an aqueous solution is. Below 7 is acidic, 7 is neutral, and above 7 is alkaline." },
+  { front: "Nucleus", category: "BIOLOGY · CELL", back: "A membrane-bound organelle that stores most of a eukaryotic cell's DNA and helps coordinate cell activities." },
+  { front: "Percentage", category: "MATHEMATICS · NUMBER", back: "A ratio expressed out of 100. For example, 25% means 25 out of every 100, or one quarter." },
+  { front: "Subject–verb agreement", category: "ENGLISH · GRAMMAR", back: "The verb form should match its subject in person and number. Example: 'She goes' rather than 'She go'." },
+  { front: "Main idea", category: "ENGLISH · READING", back: "The central point or message a passage communicates. Supporting details explain or develop it." },
+  { front: "Phishing", category: "DIGITAL SKILLS · SAFETY", back: "A deceptive message or website that tries to trick someone into revealing sensitive information or taking an unsafe action." },
+  { front: "DNS", category: "DIGITAL SKILLS · NETWORKING", back: "The Domain Name System helps translate human-readable domain names into IP addresses used to locate internet services." }
 ];
 
 const navItems = [
@@ -451,21 +460,134 @@ function MathArena({ claimReward, progress }) {
 }
 
 function makeAloReply(text, language) {
-  const q = text.toLowerCase();
-  if (q.includes("gravity") || q.includes("মাধ্যাকর্ষণ")) return language === "bn" ? "মাধ্যাকর্ষণ হলো এমন একটি আকর্ষণ বল, যা ভরযুক্ত দুটি বস্তুকে একে অপরের দিকে টানে। পৃথিবীর মাধ্যাকর্ষণ আমাদের মাটিতে ধরে রাখে এবং বস্তু নিচে পড়ে। উদাহরণ: হাত থেকে বল ছেড়ে দিলে তা মাটিতে পড়ে। 🌍" : "Gravity is the attractive force between objects that have mass. Earth's gravity pulls objects toward its centre — that's why a ball falls when you let go. Try dropping a pencil (safely!) and notice the direction it moves. 🌍";
-  if (q.includes("force") || q.includes("নিউটন") || q.includes("বল")) return language === "bn" ? "নিউটনের দ্বিতীয় সূত্র অনুযায়ী, বল = ভর × ত্বরণ (F = ma)। একই ভরের বস্তুর উপর বেশি বল দিলে বেশি ত্বরণ হবে। আবার একই বলের ক্ষেত্রে ভর বেশি হলে ত্বরণ কম হবে।" : "Newton's second law says F = m × a. Force equals mass multiplied by acceleration. For the same mass, more force means more acceleration. For the same force, a heavier object accelerates less. Want to test it in the Science Lab?";
-  if (q.includes("fraction") || q.includes("ভগ্নাংশ")) return language === "bn" ? "ভগ্নাংশ একটি সম্পূর্ণ অংশের কতটুকু বোঝায়। যেমন ১/২ মানে দুটি সমান অংশের একটি। পিৎজাকে ৪ ভাগ করলে ১ টুকরা হলো ১/৪। লব (উপরে) অংশের সংখ্যা, হর (নিচে) মোট সমান অংশের সংখ্যা বোঝায়। 🍕" : "A fraction represents part of a whole. In 1/4, the 4 (denominator) tells you the whole is split into four equal parts, and the 1 (numerator) tells you we're looking at one part. Imagine one slice of a pizza cut into four equal slices. 🍕";
-  if (q.includes("quiz") || q.includes("কুইজ")) return language === "bn" ? "চলো একটি ছোট কুইজ করি! ৪ কেজি ভরের একটি বস্তুর উপর ২০ নিউটন বল প্রয়োগ করা হলে ত্বরণ কত হবে? সূত্র: a = F ÷ m।" : "Quick challenge! A 4 kg object experiences a 20 N force. What is its acceleration? Hint: use a = F ÷ m. You can test your answer in Math Arena.";
-  if (q.includes("cell") || q.includes("কোষ")) return language === "bn" ? "কোষ হলো জীবদেহের গঠন ও কাজের মৌলিক একক। নিউক্লিয়াস কোষের কার্যক্রম নিয়ন্ত্রণ করে, আর মাইটোকন্ড্রিয়া শক্তি উৎপাদনে সাহায্য করে। প্রতিটি অঙ্গাণুর আলাদা কাজ আছে। 🧬" : "A cell is the basic structural and functional unit of life. The nucleus stores genetic information and helps control cell activities. Mitochondria release usable energy. Think of a cell as a tiny city where every organelle has a job. 🧬";
-  return language === "bn" ? "দারুণ প্রশ্ন! 🌱 চলো ধাপে ধাপে বুঝি। প্রথমে বলো, এই বিষয়টি সম্পর্কে তুমি আগে থেকে কী জানো? আমি তোমাকে সহজ উদাহরণ ও ছোট ছোট ইঙ্গিত দিয়ে সাহায্য করব।" : "Great question! 🌱 Let's break it into smaller steps. First, tell me what you already know about this topic. I'll help you connect the ideas with a simple example, then we can try a quick practice question.";
+  const q = text.toLowerCase().trim();
+  const reply = (english, bangla) => language === "bn" ? bangla : english;
+  const knowledgeCards = [
+    {
+      match: /\b(gravity|gravitational)\b|মাধ্যাকর্ষণ/,
+      en: "Gravity is the attractive force between objects that have mass. Earth's gravity pulls objects toward its centre, which is why a ball falls when you let go. 🌍",
+      bn: "মাধ্যাকর্ষণ হলো ভরযুক্ত বস্তুর মধ্যে আকর্ষণ বল। পৃথিবীর মাধ্যাকর্ষণ বস্তুকে তার কেন্দ্রের দিকে টানে, তাই হাত থেকে ছেড়ে দিলে বল নিচে পড়ে। 🌍"
+    },
+    {
+      match: /\b(force|newton)\b|নিউটন|বল/,
+      en: "Newton's second law is F = m × a. Rearranging gives a = F ÷ m. If a 4 kg object experiences a net force of 20 N, its acceleration is 5 m/s². You can change the force and mass in the Science Lab.",
+      bn: "নিউটনের দ্বিতীয় সূত্র হলো F = m × a। তাই ত্বরণ, a = F ÷ m। ৪ কেজি বস্তুর উপর ২০ নিউটন নেট বল প্রয়োগ করলে ত্বরণ হবে ৫ m/s²। Science Lab-এ বল ও ভর পরিবর্তন করে পরীক্ষা করতে পারো।"
+    },
+    {
+      match: /\b(fraction|fractions)\b|ভগ্নাংশ/,
+      en: "A fraction represents part of a whole. In 1/4, the denominator 4 means the whole is divided into four equal parts, and the numerator 1 means we have one of them. 🍕",
+      bn: "ভগ্নাংশ একটি সম্পূর্ণ অংশের কতটুকু বোঝায়। ১/৪-এ হর ৪ মানে সম্পূর্ণ অংশটি চারটি সমান ভাগে বিভক্ত, আর লব ১ মানে তার একটি ভাগ। 🍕"
+    },
+    {
+      match: /\b(atom|atomic|proton|neutron|electron)\b|পরমাণু|প্রোটন|নিউট্রন|ইলেকট্রন/,
+      en: "An atom has a tiny nucleus containing protons and usually neutrons. Electrons occupy the space around the nucleus. Protons are positive, neutrons are neutral, and electrons are negative. Try the Chemistry Lab to review atomic structure.",
+      bn: "পরমাণুর কেন্দ্রে নিউক্লিয়াস থাকে, যেখানে প্রোটন ও সাধারণত নিউট্রন থাকে। নিউক্লিয়াসের চারপাশে ইলেকট্রন থাকে। প্রোটন ধনাত্মক, নিউট্রন আধানহীন এবং ইলেকট্রন ঋণাত্মক। Atomic structure শিখতে Chemistry Lab দেখতে পারো।"
+    },
+    {
+      match: /\b(ionic|covalent|chemical bond|bonding)\b|রাসায়নিক বন্ধন|আয়নিক|সমযোজী/,
+      en: "Atoms form chemical bonds through their electrons. In ionic bonding, electrons are transferred and oppositely charged ions attract. In covalent bonding, atoms share electron pairs. Sodium chloride is ionic; water contains covalent bonds.",
+      bn: "ইলেকট্রনের মাধ্যমে পরমাণুর মধ্যে রাসায়নিক বন্ধন তৈরি হয়। আয়নিক বন্ধনে ইলেকট্রন স্থানান্তরিত হয় এবং বিপরীত আধানযুক্ত আয়ন আকর্ষণ করে। সমযোজী বন্ধনে পরমাণু ইলেকট্রন জোড়া ভাগাভাগি করে। NaCl আয়নিক, আর পানিতে সমযোজী বন্ধন থাকে।"
+    },
+    {
+      match: /\b(acid|acids|base|bases|ph)\b|অম্ল|ক্ষার/,
+      en: "The pH scale describes how acidic or alkaline an aqueous solution is. A pH below 7 is acidic, 7 is neutral, and above 7 is alkaline. For example, lemon juice is acidic while pure water is neutral.",
+      bn: "pH স্কেল দিয়ে জলীয় দ্রবণ কতটা অম্লীয় বা ক্ষারীয় তা বোঝানো হয়। pH ৭-এর কম হলে অম্লীয়, ৭ হলে নিরপেক্ষ এবং ৭-এর বেশি হলে ক্ষারীয়। যেমন লেবুর রস অম্লীয়, আর বিশুদ্ধ পানি নিরপেক্ষ।"
+    },
+    {
+      match: /\b(periodic table|atomic number|element)\b|পর্যায় সারণি|মৌল/,
+      en: "The modern periodic table arranges elements by increasing atomic number. Atomic number is the number of protons in an atom. Elements in the same group often have similar chemical properties.",
+      bn: "আধুনিক পর্যায় সারণিতে মৌলগুলো পারমাণবিক সংখ্যা বৃদ্ধির ক্রমে সাজানো থাকে। পারমাণবিক সংখ্যা হলো পরমাণুর প্রোটন সংখ্যা। একই গ্রুপের মৌলগুলোর রাসায়নিক ধর্ম প্রায়ই একই ধরনের হয়।"
+    },
+    {
+      match: /\b(photosynthesis|chlorophyll)\b|সালোকসংশ্লেষ|ক্লোরোফিল/,
+      en: "Photosynthesis is the process by which green plants use light energy to make glucose from carbon dioxide and water, releasing oxygen. Chlorophyll in chloroplasts absorbs the light.",
+      bn: "সালোকসংশ্লেষ হলো এমন প্রক্রিয়া, যেখানে সবুজ উদ্ভিদ আলোর শক্তি ব্যবহার করে কার্বন ডাই-অক্সাইড ও পানি থেকে গ্লুকোজ তৈরি করে এবং অক্সিজেন ছাড়ে। ক্লোরোপ্লাস্টের ক্লোরোফিল আলো শোষণ করে।"
+    },
+    {
+      match: /\b(osmosis|diffusion)\b|অভিস্রবণ|ব্যাপন/,
+      en: "Diffusion is the net movement of particles from a region of higher concentration to lower concentration. Osmosis is the net movement of water through a selectively permeable membrane.",
+      bn: "ব্যাপন হলো কণার বেশি ঘনত্বের স্থান থেকে কম ঘনত্বের স্থানে ছড়িয়ে পড়া। অভিস্রবণ হলো অর্ধভেদ্য ঝিল্লির মধ্য দিয়ে পানির নিট চলাচল।"
+    },
+    {
+      match: /\b(mitochondria|mitochondrion|nucleus|ribosome|cell membrane|organelle)\b|মাইটোকন্ড্রিয়া|নিউক্লিয়াস|কোষ/,
+      en: "A cell is the basic structural and functional unit of life. The nucleus stores most of the DNA, mitochondria release usable energy, ribosomes build proteins, and the cell membrane controls what enters and leaves. 🧬",
+      bn: "কোষ হলো জীবদেহের গঠন ও কাজের মৌলিক একক। নিউক্লিয়াসে অধিকাংশ DNA থাকে, মাইটোকন্ড্রিয়া ব্যবহারযোগ্য শক্তি উৎপাদনে সাহায্য করে, রাইবোসোম প্রোটিন তৈরি করে এবং কোষঝিল্লি পদার্থের প্রবেশ ও বের হওয়া নিয়ন্ত্রণ করে। 🧬"
+    },
+    {
+      match: /\b(percentage|percent|%|শতাংশ)\b|শতকরা/,
+      en: "Percent means 'per hundred'. To find 15% of 200, convert 15% to 0.15 and multiply: 0.15 × 200 = 30. You can also calculate 10% and 5%, then add them.",
+      bn: "শতকরা মানে প্রতি ১০০-তে কত। ২০০-এর ১৫% বের করতে ১৫% = ০.১৫ করে গুণ করো: ০.১৫ × ২০০ = ৩০। চাইলে ১০% ও ৫% আলাদা করে যোগ করতে পারো।"
+    },
+    {
+      match: /\b(algebra|equation|solve for x)\b|বীজগণিত|সমীকরণ/,
+      en: "To solve a linear equation, keep both sides balanced. For 3x + 5 = 17, subtract 5 from both sides to get 3x = 12, then divide by 3. So x = 4.",
+      bn: "রৈখিক সমীকরণ সমাধান করতে দুই পাশের ভারসাম্য ঠিক রাখতে হয়। 3x + 5 = 17 হলে দুই পাশ থেকে ৫ বিয়োগ করে 3x = 12 পাই। এরপর ৩ দিয়ে ভাগ করলে x = 4।"
+    },
+    {
+      match: /\b(ratio|proportion)\b|অনুপাত/,
+      en: "A ratio compares quantities. If two numbers are in the ratio 2:3, there are 5 equal parts in total. If their sum is 25, each part is 5, so the numbers are 10 and 15.",
+      bn: "অনুপাত দিয়ে দুই বা ততোধিক পরিমাণের তুলনা করা হয়। দুটি সংখ্যার অনুপাত ২:৩ হলে মোট সমান অংশ ৫টি। যোগফল ২৫ হলে প্রতিটি অংশ ৫, তাই সংখ্যা দুটি ১০ ও ১৫।"
+    },
+    {
+      match: /\b(probability|chance)\b|সম্ভাবনা/,
+      en: "Probability measures how likely an event is. For equally likely outcomes, probability = favourable outcomes ÷ total possible outcomes. A fair die has three even numbers out of six, so the chance of an even number is 3/6 = 1/2.",
+      bn: "সম্ভাবনা দিয়ে কোনো ঘটনা ঘটার সুযোগ বোঝায়। সমান সম্ভাবনাযুক্ত ক্ষেত্রে সম্ভাবনা = অনুকূল ফলাফল ÷ মোট ফলাফল। একটি ছক্কায় জোড় সংখ্যা ৩টি, মোট সংখ্যা ৬টি; তাই সম্ভাবনা ৩/৬ = ১/২।"
+    },
+    {
+      match: /\b(triangle|area|geometry)\b|ত্রিভুজ|ক্ষেত্রফল|জ্যামিতি/,
+      en: "The area of a triangle is half its base multiplied by its perpendicular height: A = ½ × b × h. With a 10 cm base and 6 cm height, the area is 30 cm².",
+      bn: "ত্রিভুজের ক্ষেত্রফল = ১/২ × ভূমি × লম্ব উচ্চতা। ভূমি ১০ সেমি এবং উচ্চতা ৬ সেমি হলে ক্ষেত্রফল = ১/২ × ১০ × ৬ = ৩০ বর্গ সেমি।"
+    },
+    {
+      match: /\b(grammar|tense|noun|verb|subject verb)\b|ব্যাকরণ|কাল|বিশেষ্য|ক্রিয়া/,
+      en: "Grammar explains how words work together in sentences. A noun names a person, place, thing or idea; a verb expresses an action or state. In the present simple, we say 'She goes' but 'They go'.",
+      bn: "ব্যাকরণ শেখায় কীভাবে শব্দ মিলে বাক্য তৈরি করে। বিশেষ্য ব্যক্তি, স্থান, বস্তু বা ধারণার নাম বোঝায়; ক্রিয়া কাজ বা অবস্থা বোঝায়। Present simple-এ 'She goes' কিন্তু 'They go' বলা হয়।"
+    },
+    {
+      match: /\b(vocabulary|synonym|antonym|word meaning)\b|শব্দভাণ্ডার|সমার্থক|বিপরীত শব্দ/,
+      en: "Vocabulary is the set of words you understand and use. Learn a word with its meaning and an example. For instance, 'concise' means brief but clear; a synonym is 'succinct'.",
+      bn: "Vocabulary হলো তোমার জানা ও ব্যবহার করা শব্দের ভাণ্ডার। একটি শব্দ তার অর্থ ও উদাহরণসহ শেখো। যেমন 'concise' মানে সংক্ষিপ্ত কিন্তু স্পষ্ট; এর কাছাকাছি অর্থের শব্দ 'succinct'।"
+    },
+    {
+      match: /\b(reading comprehension|main idea|inference)\b|মূলভাব|অনুধাবন/,
+      en: "For reading comprehension, identify the main idea first, then look for details that support it. An inference is a conclusion you make from clues in the passage, not just a guess.",
+      bn: "Reading comprehension-এ প্রথমে লেখার মূলভাব খুঁজে বের করো, তারপর সেটিকে সমর্থন করে এমন তথ্য দেখো। Inference হলো লেখার সূত্র থেকে যুক্তিসংগত সিদ্ধান্ত নেওয়া, শুধু অনুমান নয়।"
+    },
+    {
+      match: /\b(paragraph|writing|topic sentence)\b|অনুচ্ছেদ|লেখালেখি/,
+      en: "A clear paragraph usually develops one main idea. Start with a topic sentence, add relevant reasons or examples, and finish with a closing sentence. Keep unrelated ideas in separate paragraphs.",
+      bn: "একটি ভালো অনুচ্ছেদে সাধারণত একটি মূলভাব থাকে। Topic sentence দিয়ে শুরু করো, প্রাসঙ্গিক কারণ বা উদাহরণ যোগ করো, শেষে সমাপ্তিমূলক বাক্য লেখো। সম্পর্কহীন ভাব আলাদা অনুচ্ছেদে রাখো।"
+    },
+    {
+      match: /\b(phishing|password|two.factor|2fa|cyber security)\b|ফিশিং|পাসওয়ার্ড|সাইবার নিরাপত্তা/,
+      en: "Phishing is a trick that uses fake messages or websites to steal information. Be careful with urgent links, check the sender and website address, use unique passwords, and enable two-factor authentication.",
+      bn: "Phishing হলো ভুয়া বার্তা বা ওয়েবসাইট দিয়ে তথ্য চুরি করার কৌশল। জরুরি বলে চাপ দেওয়া লিংক থেকে সাবধান থাকো, প্রেরক ও ওয়েবসাইটের ঠিকানা যাচাই করো, আলাদা পাসওয়ার্ড ব্যবহার করো এবং two-factor authentication চালু রাখো।"
+    },
+    {
+      match: /\b(dns|domain name|ip address|networking)\b|ডিএনএস|আইপি ঠিকানা/,
+      en: "DNS stands for Domain Name System. It helps translate a domain name such as example.com into an IP address so a device can find the correct internet service.",
+      bn: "DNS-এর পূর্ণরূপ Domain Name System। এটি example.com-এর মতো ডোমেইন নামকে IP address-এ রূপান্তর করতে সাহায্য করে, যাতে ডিভাইস সঠিক ইন্টারনেট সার্ভিস খুঁজে পায়।"
+    },
+    {
+      match: /\b(quiz|কুইজ)\b/,
+      en: "Quick challenge! A 4 kg object experiences a net force of 20 N. What is its acceleration? Hint: use a = F ÷ m. You can test yourself in Quiz Galaxy.",
+      bn: "ছোট্ট কুইজ! ৪ কেজি ভরের একটি বস্তুর উপর ২০ নিউটন নেট বল প্রয়োগ করা হলে ত্বরণ কত হবে? সূত্র: a = F ÷ m। Quiz Galaxy-তে নিজেকে যাচাই করতে পারো।"
+    }
+  ];
+  const matched = knowledgeCards.find((card) => card.match.test(q));
+  if (matched) return reply(matched.en, matched.bn);
+  return reply(
+    "That's a good question! 🌱 I can help with Physics, Biology, Chemistry, Mathematics, English and digital safety. Try asking about one concept, or tell me your class level and I'll break it into smaller steps. This prototype uses a local topic guide rather than a live AI model.",
+    "দারুণ প্রশ্ন! 🌱 আমি পদার্থবিজ্ঞান, জীববিজ্ঞান, রসায়ন, গণিত, ইংরেজি ও ডিজিটাল নিরাপত্তার বিষয়ে সাহায্য করতে পারি। একটি নির্দিষ্ট বিষয় জিজ্ঞেস করো, অথবা তোমার ক্লাস বলো—আমি ধাপে ধাপে বুঝিয়ে দেব। এই প্রোটোটাইপে live AI model নয়, স্থানীয় topic guide ব্যবহার করা হয়েছে।"
+  );
 }
 
 function MentorRoom() {
   const [language, setLanguage] = useState("en");
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState([{ from: "alo", text: "Hey, explorer! ✨ I'm Alo. Ask me about science, maths or anything you're curious about. We can learn in বাংলা or English." }]);
+  const [messages, setMessages] = useState([{ from: "alo", text: "Hey, explorer! ✨ I'm Alo. Ask me about science, maths, English or digital skills. We can learn in বাংলা or English." }]);
   const [thinking, setThinking] = useState(false);
-  const prompts = language === "bn" ? ["মাধ্যাকর্ষণ কী?", "নিউটনের সূত্র বোঝাও", "একটি কুইজ দাও"] : ["Explain gravity simply", "Help me understand force", "Give me a quick quiz"];
+  const prompts = language === "bn" ? ["পরমাণু কী?", "pH স্কেল বোঝাও", "সালোকসংশ্লেষ কী?", "একটি কুইজ দাও"] : ["Explain an atom", "What is pH?", "Teach me photosynthesis", "Give me a quick quiz"];
   function send(text) {
     const clean = text.trim();
     if (!clean || thinking) return;
