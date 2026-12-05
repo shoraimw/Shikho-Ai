@@ -773,7 +773,8 @@ function App() {
   const [canGoBack, setCanGoBack] = useState(view !== "dashboard");
   function navigateTo(nextView) {
     if (currentViewRef.current === nextView) return;
-    const depth = Number(window.history.state?.shikhoDepth || 0) + 1;\n    window.history.pushState({ shikhoView: nextView, shikhoDepth: depth }, "", `#${nextView}`);
+    const depth = Number(window.history.state?.shikhoDepth || 0) + 1;
+    window.history.pushState({ shikhoView: nextView, shikhoDepth: depth }, "", `#${nextView}`);
     currentViewRef.current = nextView;
     setCanGoBack(true);
     setView(nextView);
