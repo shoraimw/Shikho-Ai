@@ -141,7 +141,8 @@ function Topbar({ view, setView, onBack, canGoBack, progress, searchQuery, setSe
   const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
     <header className="topbar">
-      <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>\n      <button className="topbar-back icon-button" onClick={onBack} disabled={!canGoBack} aria-label="Go back to previous page" title="Go back"><ArrowLeft size={18} /></button>
+      <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>
+      <button className="topbar-back icon-button" onClick={onBack} disabled={!canGoBack} aria-label="Go back to previous page" title="Go back"><ArrowLeft size={18} /></button>
       <div className="topbar-title"><span className="topbar-breadcrumb">SHIKHOAI <ChevronRight size={12} /> LEARNING SPACE</span><strong>{titles[view] || "Your universe"}</strong></div>
       <div className="topbar-search"><Search size={16} /><input value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value) setView("learning"); }} placeholder="Search lessons, topics..." /><kbd>⌘ K</kbd></div>
       <div className="topbar-actions">
@@ -767,7 +768,21 @@ function Onboarding({ onFinish }) {
 }
 
 function App() {
-  const [view, setView] = useState(() => { const route = window.location.hash.replace(/^#\\/?/, ""); return route || "dashboard"; });\n  const currentViewRef = useRef(view);\n  const [canGoBack, setCanGoBack] = useState(false);\n  function navigateTo(nextView) {\n    if (currentViewRef.current === nextView) return;\n    window.history.pushState({ shikhoView: nextView }, "", `#${nextView}`);\n    currentViewRef.current = nextView;\n    setCanGoBack(true);\n    setView(nextView);\n    setMobileOpen(false);\n  }\n  function goBack() {\n    if (canGoBack && window.history.state?.shikhoView) window.history.back();\n    else if (view !== "dashboard") navigateTo("dashboard");\n  }
+  const [view, setView] = useState(() => { const route = window.location.hash.replace(/^#\/?/, ""); return route || "dashboard"; });
+  const currentViewRef = useRef(view);
+  const [canGoBack, setCanGoBack] = useState(view !== "dashboard");
+  function navigateTo(nextView) {
+    if (currentViewRef.current === nextView) return;
+    window.history.pushState({ shikhoView: nextView }, "", `#${nextView}`);
+    currentViewRef.current = nextView;
+    setCanGoBack(true);
+    setView(nextView);
+    setMobileOpen(false);
+  }
+  function goBack() {
+    if (canGoBack && window.history.state?.shikhoView) window.history.back();
+    else if (view !== "dashboard") navigateTo("dashboard");
+  }
   const [progress, setProgress] = useState(readProgress);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -775,7 +790,18 @@ function App() {
   const [learnerName, setLearnerName] = useState(() => window.localStorage.getItem("shikho-ai-name") || "Explorer");
   const [learnerLevel, setLearnerLevel] = useState(() => window.localStorage.getItem("shikho-ai-level") || "Class 9–10");
   const [toast, setToast] = useState("");
-  useEffect(() => {\n    window.history.replaceState({ ...(window.history.state || {}), shikhoView: view }, "", `#${view}`);\n    const onPopState = (event) => {\n      const route = event.state?.shikhoView || window.location.hash.replace(/^#\\/?/, "") || "dashboard";\n      currentViewRef.current = route;\n      setView(route);\n      setCanGoBack(Boolean(event.state?.shikhoView) && route !== "dashboard");\n    };\n    window.addEventListener("popstate", onPopState);\n    return () => window.removeEventListener("popstate", onPopState);\n  }, []);\n  useEffect(() => { window.localStorage.setItem("shikho-ai-progress-v2", JSON.stringify(progress)); }, [progress]);
+  useEffect(() => {
+    window.history.replaceState({ ...(window.history.state || {}), shikhoView: view }, "", `#${view}`);
+    const onPopState = (event) => {
+      const route = event.state?.shikhoView || window.location.hash.replace(/^#\/?/, "") || "dashboard";
+      currentViewRef.current = route;
+      setView(route);
+      setCanGoBack(Boolean(event.state?.shikhoView) && route !== "dashboard");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  useEffect(() => { window.localStorage.setItem("shikho-ai-progress-v2", JSON.stringify(progress)); }, [progress]);
   useEffect(() => {
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); document.querySelector(".topbar-search input")?.focus(); }
