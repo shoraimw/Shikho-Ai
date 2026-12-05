@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PlanetariumScene, { PLANETS } from "./PlanetariumScene.jsx";
 import {
@@ -136,12 +136,12 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress, learnerNa
   );
 }
 
-function Topbar({ view, setView, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen, learnerName }) {
+function Topbar({ view, setView, onBack, canGoBack, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen, learnerName }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
     <header className="topbar">
-      <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>
+      <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>\n      <button className="topbar-back icon-button" onClick={onBack} disabled={!canGoBack} aria-label="Go back to previous page" title="Go back"><ArrowLeft size={18} /></button>
       <div className="topbar-title"><span className="topbar-breadcrumb">SHIKHOAI <ChevronRight size={12} /> LEARNING SPACE</span><strong>{titles[view] || "Your universe"}</strong></div>
       <div className="topbar-search"><Search size={16} /><input value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value) setView("learning"); }} placeholder="Search lessons, topics..." /><kbd>⌘ K</kbd></div>
       <div className="topbar-actions">
@@ -767,7 +767,7 @@ function Onboarding({ onFinish }) {
 }
 
 function App() {
-  const [view, setView] = useState("dashboard");
+  const [view, setView] = useState(() => { const route = window.location.hash.replace(/^#\\/?/, ""); return route || "dashboard"; });\n  const currentViewRef = useRef(view);\n  const [canGoBack, setCanGoBack] = useState(false);\n  function navigateTo(nextView) {\n    if (currentViewRef.current === nextView) return;\n    window.history.pushState({ shikhoView: nextView }, "", `#${nextView}`);\n    currentViewRef.current = nextView;\n    setCanGoBack(true);\n    setView(nextView);\n    setMobileOpen(false);\n  }\n  function goBack() {\n    if (canGoBack && window.history.state?.shikhoView) window.history.back();\n    else if (view !== "dashboard") navigateTo("dashboard");\n  }
   const [progress, setProgress] = useState(readProgress);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -775,7 +775,7 @@ function App() {
   const [learnerName, setLearnerName] = useState(() => window.localStorage.getItem("shikho-ai-name") || "Explorer");
   const [learnerLevel, setLearnerLevel] = useState(() => window.localStorage.getItem("shikho-ai-level") || "Class 9–10");
   const [toast, setToast] = useState("");
-  useEffect(() => { window.localStorage.setItem("shikho-ai-progress-v2", JSON.stringify(progress)); }, [progress]);
+  useEffect(() => {\n    window.history.replaceState({ ...(window.history.state || {}), shikhoView: view }, "", `#${view}`);\n    const onPopState = (event) => {\n      const route = event.state?.shikhoView || window.location.hash.replace(/^#\\/?/, "") || "dashboard";\n      currentViewRef.current = route;\n      setView(route);\n      setCanGoBack(Boolean(event.state?.shikhoView) && route !== "dashboard");\n    };\n    window.addEventListener("popstate", onPopState);\n    return () => window.removeEventListener("popstate", onPopState);\n  }, []);\n  useEffect(() => { window.localStorage.setItem("shikho-ai-progress-v2", JSON.stringify(progress)); }, [progress]);
   useEffect(() => {
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); document.querySelector(".topbar-search input")?.focus(); }
@@ -802,20 +802,20 @@ function App() {
   }
   const zone = destinations.find((item) => item.id === view);
   const page = useMemo(() => {
-    if (view === "dashboard") return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
-    if (view === "learning") return <LearningPath setView={setView} searchQuery={searchQuery} learnerLevel={learnerLevel} />;
-    if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={setView} /><ChallengeZone addXp={addXp} progress={progress} /></>;
-    if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={setView} /><Flashcards addXp={addXp} /></>;
-    if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={setView} /><MentorRoom /></>;
-    if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={setView} /><ScienceLab addXp={addXp} progress={progress} /></>;
-    if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={setView} /><BiologyLab addXp={addXp} /></>;
-    if (view === "planetarium") return <><ZoneHeader zone={destinations[6]} setView={setView} /><Planetarium addXp={addXp} setView={setView} /></>;
-    if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={setView} /><MathArena addXp={addXp} /></>;
-    if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={setView} /><FocusMode progress={progress} addXp={addXp} /></>;
-    if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
-    return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
+    if (view === "dashboard") return <Dashboard setView={navigateTo} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
+    if (view === "learning") return <LearningPath setView={navigateTo} searchQuery={searchQuery} learnerLevel={learnerLevel} />;
+    if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={navigateTo} /><ChallengeZone addXp={addXp} progress={progress} /></>;
+    if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={navigateTo} /><Flashcards addXp={addXp} /></>;
+    if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={navigateTo} /><MentorRoom /></>;
+    if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={navigateTo} /><ScienceLab addXp={addXp} progress={progress} /></>;
+    if (view === "biology") return <><ZoneHeader zone={destinations[5]} setView={navigateTo} /><BiologyLab addXp={addXp} /></>;
+    if (view === "planetarium") return <><ZoneHeader zone={destinations[6]} setView={navigateTo} /><Planetarium addXp={addXp} setView={navigateTo} /></>;
+    if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={navigateTo} /><MathArena addXp={addXp} /></>;
+    if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={navigateTo} /><FocusMode progress={progress} addXp={addXp} /></>;
+    if (view === "progress") return <ProgressObservatory progress={progress} setView={navigateTo} />;
+    return <Dashboard setView={navigateTo} progress={progress} searchQuery={searchQuery} learnerName={learnerName} />;
   }, [view, progress, searchQuery, learnerName, learnerLevel]);
-  return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} learnerName={learnerName} learnerLevel={learnerLevel} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} learnerName={learnerName} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
+  return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={navigateTo} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} learnerName={learnerName} learnerLevel={learnerLevel} /><div className="main-area"><Topbar view={view} setView={navigateTo} onBack={goBack} canGoBack={canGoBack} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} learnerName={learnerName} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
     <AnimatePresence>{onboarding && <Onboarding onFinish={finishOnboarding} />}</AnimatePresence><AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><CheckCircle2 size={16} /> {toast}</motion.div>}</AnimatePresence>
   </div>;
 }
