@@ -140,7 +140,7 @@ function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress, learnerNa
 
 function Topbar({ view, setView, onBack, canGoBack, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen, learnerName }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
+  const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", chemistry: "Chemistry lab", english: "English studio", biology: "Biology cell lab", planetarium: "3D Planetarium", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
     <header className="topbar">
       <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>
