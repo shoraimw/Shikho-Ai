@@ -1,313 +1,459 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Award,
+  BookOpen, Bookmark, Brain, Check, CheckCircle2, ChevronDown, ChevronRight,
+  CircleHelp, Clock3, Compass, Flame, FlaskConical, GraduationCap, Heart,
+  Home, Lightbulb, LockKeyhole, Menu, MessageCircle, Microscope, Pause,
+  Play, Plus, RotateCcw, Search, Send, Settings2, ShieldCheck, Sparkles,
+  Star, Target, Timer, Trophy, Volume2, X, Zap
+} from "lucide-react";
 
 const destinations = [
-  { id: "science", title: "Science Lab", subtitle: "Experiment & discover", icon: "⚗️", color: "cyan", tag: "INTERACTIVE LAB", progress: 68, position: "science" },
-  { id: "math", title: "Math Arena", subtitle: "Solve the unknown", icon: "π", color: "violet", tag: "PUZZLE WORLD", progress: 42, position: "math" },
-  { id: "mentor", title: "Alo AI Mentor", subtitle: "Your learning companion", icon: "✦", color: "pink", tag: "ASK & UNDERSTAND", progress: 0, position: "mentor" },
-  { id: "challenge", title: "Challenge Zone", subtitle: "Prove your mastery", icon: "♜", color: "orange", tag: "DAILY QUEST", progress: 80, position: "challenge" },
-  { id: "progress", title: "Progress Observatory", subtitle: "See how far you've come", icon: "↗", color: "green", tag: "YOUR JOURNEY", progress: 56, position: "progress" }
+  { id: "science", title: "Science Lab", subtitle: "Experiment beyond the textbook", icon: FlaskConical, color: "cyan", eyebrow: "INTERACTIVE SIMULATION", xp: 120, status: "In progress" },
+  { id: "math", title: "Math Arena", subtitle: "Turn problems into power-ups", icon: Brain, color: "violet", eyebrow: "PUZZLE DIMENSION", xp: 90, status: "Ready" },
+  { id: "mentor", title: "Alo AI Mentor", subtitle: "Ask freely. Learn deeply.", icon: Sparkles, color: "pink", eyebrow: "YOUR STUDY COMPANION", xp: 0, status: "Always open" },
+  { id: "challenge", title: "Challenge Zone", subtitle: "Daily quests and skill checks", icon: Target, color: "orange", eyebrow: "DAILY QUESTS", xp: 120, status: "New quest" },
+  { id: "flashcards", title: "Memory Garden", subtitle: "Remember more, revise smarter", icon: Bookmark, color: "green", eyebrow: "SMART REVISION", xp: 40, status: "3 decks" }
 ];
 
-function Brand() {
+const lessons = [
+  { id: 1, subject: "Physics", title: "Newton's Laws of Motion", chapter: "Force, mass & acceleration", progress: 68, duration: "12 min", icon: "⚛", color: "cyan", zone: "science", level: "CLASS 9–10" },
+  { id: 2, subject: "Mathematics", title: "Algebra: Find the Unknown", chapter: "Linear equations made simple", progress: 42, duration: "10 min", icon: "π", color: "violet", zone: "math", level: "CLASS 9–10" },
+  { id: 3, subject: "Biology", title: "Inside the Living Cell", chapter: "Cell structure & organelles", progress: 0, duration: "15 min", icon: "🧬", color: "green", zone: "science", level: "CLASS 9–10" }
+];
+
+const quizQuestions = [
+  { question: "A 4 kg object experiences a net force of 20 N. What is its acceleration?", choices: ["2 m/s²", "4 m/s²", "5 m/s²", "8 m/s²"], answer: 2, explanation: "Newton's second law: a = F ÷ m = 20 ÷ 4 = 5 m/s²." },
+  { question: "Solve the equation: 3x + 5 = 17", choices: ["x = 3", "x = 4", "x = 5", "x = 6"], answer: 1, explanation: "Subtract 5 from both sides: 3x = 12. Divide by 3: x = 4." },
+  { question: "Which organelle is known as the powerhouse of the cell?", choices: ["Nucleus", "Ribosome", "Mitochondrion", "Cell wall"], answer: 2, explanation: "Mitochondria release usable energy for many of the cell's activities." }
+];
+
+const flashcards = [
+  { front: "Acceleration", category: "PHYSICS · MOTION", back: "The rate at which velocity changes with time. Formula: a = (v − u) / t. SI unit: m/s²." },
+  { front: "Mitochondrion", category: "BIOLOGY · CELL", back: "A cell organelle that produces much of the energy used by the cell through cellular respiration." },
+  { front: "Coefficient", category: "MATHEMATICS · ALGEBRA", back: "The number multiplied by a variable. In 7x, the coefficient is 7." }
+];
+
+const navItems = [
+  { id: "dashboard", label: "Universe", icon: Home },
+  { id: "learning", label: "Learning path", icon: BookOpen },
+  { id: "quests", label: "Daily quests", icon: Trophy },
+  { id: "flashcards", label: "Memory garden", icon: Bookmark },
+  { id: "mentor", label: "Ask Alo", icon: Sparkles }
+];
+
+const initialProgress = {
+  xp: 1240,
+  streak: 7,
+  completedQuests: 8,
+  lessonsCompleted: 3,
+  focusMinutes: 270,
+  mastered: 12,
+  experiments: 1,
+  lastVisit: new Date().toDateString()
+};
+
+function readProgress() {
+  try {
+    const saved = window.localStorage.getItem("shikho-ai-progress-v2");
+    return saved ? { ...initialProgress, ...JSON.parse(saved) } : initialProgress;
+  } catch {
+    return initialProgress;
+  }
+}
+
+function Brand({ small = false }) {
   return (
-    <div className="brand-lockup">
-      <div className="brand-mark"><span>✦</span></div>
-      <div>
-        <div className="brand-name">shikho<span>ai</span></div>
-        <div className="brand-caption">LEARNING UNIVERSE</div>
-      </div>
+    <div className={"brand-lockup" + (small ? " brand-small" : "")}>
+      <div className="brand-symbol"><Sparkles size={19} strokeWidth={2.3} /></div>
+      <div className="brand-copy"><strong>shikho<span>ai</span></strong><small>LEARNING UNIVERSE</small></div>
     </div>
   );
 }
 
-function Topbar({ view, setView, openZone, liteMode, setLiteMode }) {
+function ProgressRing({ value = 68, size = 58 }) {
+  const radius = 24;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <svg className="progress-ring" width={size} height={size} viewBox="0 0 56 56" role="img" aria-label={value + " percent progress"}>
+      <circle cx="28" cy="28" r={radius} className="ring-track" />
+      <motion.circle cx="28" cy="28" r={radius} className="ring-value" strokeDasharray={circumference} initial={{ strokeDashoffset: circumference }} animate={{ strokeDashoffset: circumference * (1 - value / 100) }} transition={{ duration: 1.2, ease: "easeOut" }} />
+      <text x="28" y="31" textAnchor="middle" className="ring-text">{value}%</text>
+    </svg>
+  );
+}
+
+function Sidebar({ view, setView, mobileOpen, setMobileOpen, progress }) {
+  return (
+    <>
+      <AnimatePresence>
+        {mobileOpen && <motion.button className="mobile-scrim" aria-label="Close menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />}
+      </AnimatePresence>
+      <aside className={"sidebar" + (mobileOpen ? " sidebar-open" : "")}>
+        <div className="sidebar-top"><Brand /><button className="sidebar-close icon-button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button></div>
+        <div className="sidebar-label">YOUR SPACE</div>
+        <nav className="side-nav">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return <button key={item.id} className={"side-link" + (view === item.id ? " active" : "")} onClick={() => { setView(item.id); setMobileOpen(false); }}><Icon size={17} /><span>{item.label}</span>{item.id === "quests" && <i className="side-new-dot" />}</button>;
+          })}
+        </nav>
+        <div className="sidebar-label explore-label">EXPLORE WORLDS</div>
+        <div className="world-shortcuts">
+          {destinations.slice(0, 4).map((zone) => {
+            const Icon = zone.icon;
+            return <button key={zone.id} className="world-shortcut" onClick={() => { setView(zone.id); setMobileOpen(false); }}><span className={"shortcut-icon " + zone.color}><Icon size={14} /></span><span>{zone.title}</span><ChevronRight size={13} /></button>;
+          })}
+        </div>
+        <div className="sidebar-spacer" />
+        <div className="sidebar-quest">
+          <div className="quest-orbit"><Sparkles size={23} /></div>
+          <span className="sidebar-quest-kicker">LEVEL UP YOUR MIND</span>
+          <strong>One small step<br />every day.</strong>
+          <p>You're building a powerful learning habit.</p>
+          <button onClick={() => { setView("focus"); setMobileOpen(false); }}>Start focus mode <ArrowUpRight size={14} /></button>
+        </div>
+        <div className="sidebar-profile">
+          <div className="profile-avatar">E</div>
+          <div className="profile-details"><strong>Explorer</strong><small>Level 04 · Curious Mind</small></div>
+          <button className="icon-button profile-settings" aria-label="Settings" onClick={() => { setView("progress"); setMobileOpen(false); }}><Settings2 size={16} /></button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function Topbar({ view, setView, progress, searchQuery, setSearchQuery, mobileOpen, setMobileOpen }) {
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const titles = { dashboard: "Your universe", learning: "Learning path", quests: "Daily quests", flashcards: "Memory garden", mentor: "Alo's study room", science: "Science lab", math: "Math arena", challenge: "Challenge zone", progress: "Progress observatory", focus: "Focus mode" };
   return (
     <header className="topbar">
-      <Brand />
-      <nav className="top-nav" aria-label="Main navigation">
-        <button className={view === "world" ? "nav-link active" : "nav-link"} onClick={() => setView("world")}>Explore</button>
-        <button className={view === "zone" ? "nav-link active" : "nav-link"} onClick={() => openZone("progress")}>Learning path</button>
-        <button className="nav-link" onClick={() => openZone("challenge")}>My quests <span className="nav-dot" /></button>
-      </nav>
-      <div className="top-actions">
-        <button className={liteMode ? "mode-toggle selected" : "mode-toggle"} onClick={() => setLiteMode(!liteMode)} title="Switch visual mode">
-          <span>{liteMode ? "▤" : "◈"}</span><span className="mode-label">{liteMode ? "Lite view" : "3D view"}</span>
-        </button>
-        <div className="streak-pill"><span>🔥</span> 7 day streak</div>
-        <button className="profile-chip" onClick={() => openZone("progress")} aria-label="Open learner profile">
-          <span className="avatar">E</span><span className="profile-name">Explorer</span><span className="chevron">⌄</span>
-        </button>
+      <button className="mobile-menu icon-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation"><Menu size={20} /></button>
+      <div className="topbar-title"><span className="topbar-breadcrumb">SHIKHOAI <ChevronRight size={12} /> LEARNING SPACE</span><strong>{titles[view] || "Your universe"}</strong></div>
+      <div className="topbar-search"><Search size={16} /><input value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value) setView("learning"); }} placeholder="Search lessons, topics..." /><kbd>⌘ K</kbd></div>
+      <div className="topbar-actions">
+        <div className="top-xp"><span className="xp-bolt"><Zap size={14} fill="currentColor" /></span><strong>{progress.xp.toLocaleString()}</strong><small>XP</small></div>
+        <div className="notification-wrap">
+          <button className={"icon-button notification-button" + (notificationsOpen ? " selected" : "")} onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label="Notifications"><span className="notification-dot" /><Activity size={17} /></button>
+          <AnimatePresence>{notificationsOpen && <motion.div className="notification-popover" initial={{ opacity: 0, y: 8, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}><strong>You're on a roll! ✨</strong><p>Your daily science quest is ready. Complete it to earn 120 XP.</p><button onClick={() => { setView("quests"); setNotificationsOpen(false); }}>Open today's quest <ArrowRight size={13} /></button></motion.div>}</AnimatePresence>
+        </div>
+        <button className="top-profile" onClick={() => setView("progress")}><span className="profile-avatar">E</span><span>Explorer</span><ChevronDown size={13} /></button>
       </div>
     </header>
   );
 }
 
-function StatCard({ icon, label, value, detail, color }) {
+function PageIntro({ eyebrow, title, description, action }) {
+  return <div className="page-intro"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+}
+
+function StatCard({ icon: Icon, label, value, detail, color, delay = 0 }) {
+  return <motion.div className="stat-card glass-card" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: .45 }}><div className={"stat-icon " + color}><Icon size={18} /></div><div><small>{label}</small><strong>{value}</strong><span>{detail}</span></div></motion.div>;
+}
+
+function WorldMap({ setView }) {
+  const nodes = [
+    { id: "science", label: "Science Lab", hint: "Experiment & discover", icon: FlaskConical, className: "world-science", color: "cyan", number: "01" },
+    { id: "math", label: "Math Arena", hint: "Solve the unknown", icon: Brain, className: "world-math", color: "violet", number: "02" },
+    { id: "mentor", label: "Alo Mentor", hint: "Ask anything", icon: Sparkles, className: "world-mentor", color: "pink", number: "03" },
+    { id: "challenge", label: "Challenge Zone", hint: "Prove your mastery", icon: Trophy, className: "world-challenge", color: "orange", number: "04" },
+    { id: "flashcards", label: "Memory Garden", hint: "Remember more", icon: Bookmark, className: "world-memory", color: "green", number: "05" }
+  ];
   return (
-    <div className="stat-card">
-      <div className={"stat-icon " + color}>{icon}</div>
-      <div className="stat-copy">
-        <span className="stat-label">{label}</span>
-        <strong>{value}</strong>
-        <small>{detail}</small>
-      </div>
+    <div className="universe-scene">
+      <div className="scene-grid" /><div className="scene-nebula nebula-one" /><div className="scene-nebula nebula-two" />
+      <div className="star-layer star-layer-one" /><div className="star-layer star-layer-two" />
+      <div className="orbit orbit-horizontal" /><div className="orbit orbit-vertical" /><div className="orbit orbit-diagonal" />
+      <motion.div className="universe-core" animate={{ y: [0, -9, 0], rotate: [0, 2, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
+        <div className="core-halo" /><div className="core-planet"><div className="planet-continent continent-a" /><div className="planet-continent continent-b" /><div className="planet-cloud cloud-a" /><div className="planet-cloud cloud-b" /><div className="planet-shine" /></div>
+        <div className="core-ring ring-one" /><div className="core-ring ring-two" /><div className="core-label"><Sparkles size={12} /> YOUR UNIVERSE</div>
+      </motion.div>
+      {nodes.map((node, index) => {
+        const Icon = node.icon;
+        return <motion.button key={node.id} className={"world-portal " + node.className} onClick={() => setView(node.id)} initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1, y: [0, index % 2 ? -7 : 7, 0] }} transition={{ opacity: { delay: .15 + index * .1 }, scale: { delay: .15 + index * .1, type: "spring" }, y: { delay: index * .2, duration: 5 + index * .5, repeat: Infinity, ease: "easeInOut" } }} whileHover={{ scale: 1.09, y: -9 }}>
+          <span className={"portal-platform " + node.color}><span className="portal-glow" /><Icon size={25} strokeWidth={1.8} /></span><span className="portal-copy"><small>WORLD {node.number}</small><strong>{node.label}</strong><em>{node.hint}</em></span><span className="portal-arrow"><ArrowUpRight size={13} /></span>
+        </motion.button>;
+      })}
+      <div className="scene-coordinates"><span>SECTOR 04.08</span><i /> KNOWLEDGE GALAXY</div>
+      <div className="scene-bottom-hint"><span className="pulse-dot" /> SELECT A PORTAL TO ENTER</div>
     </div>
   );
 }
 
-function WorldMap({ openZone, liteMode }) {
+function MissionCard({ setView, progress }) {
   return (
-    <div className={liteMode ? "universe-stage lite-stage" : "universe-stage"}>
-      <div className="stage-stars" />
-      <div className="stage-orbit orbit-one" />
-      <div className="stage-orbit orbit-two" />
-      <div className="stage-glow glow-one" />
-      <div className="stage-glow glow-two" />
-      <div className="central-world">
-        <div className="world-ring ring-a" />
-        <div className="world-ring ring-b" />
-        <div className="world-core">
-          <div className="core-spark">✦</div>
-          <div className="core-title">YOUR<br />UNIVERSE</div>
-          <div className="core-subtitle">5 WORLDS TO EXPLORE</div>
-        </div>
-        <div className="core-platform" />
-      </div>
-      {destinations.map((zone) => (
-        <button key={zone.id} className={"world-node node-" + zone.position + " " + zone.color} onClick={() => openZone(zone.id)}>
-          <span className="node-platform"><span className="node-icon">{zone.icon}</span></span>
-          <span className="node-label">
-            <strong>{zone.title}</strong>
-            <small>{zone.subtitle}</small>
-          </span>
-          {zone.id === "science" && <span className="node-ping" />}
-        </button>
-      ))}
-      <div className="map-coordinates">SECTOR 04 <span>•</span> KNOWLEDGE GALAXY</div>
-      <div className="map-hint"><span className="hint-pulse" /> SELECT A WORLD TO ENTER</div>
-    </div>
+    <motion.div className="mission-feature glass-card" whileHover={{ y: -3 }} transition={{ duration: .2 }}>
+      <div className="mission-top"><span className="mission-label"><i /> DAILY MISSION</span><span className="mission-date">TODAY · 08 DEC</span></div>
+      <div className="mission-art"><div className="mission-art-orbit orbit-a" /><div className="mission-art-orbit orbit-b" /><div className="mission-crystal"><Sparkles size={39} /></div><span className="mission-star star-1">✦</span><span className="mission-star star-2">✧</span><span className="mission-star star-3">·</span></div>
+      <span className="mission-category">PHYSICS · CLASS 9–10</span><h3>Force of nature</h3><p>Discover how force changes the motion of an object through a hands-on experiment.</p>
+      <div className="mission-rewards"><span><Zap size={13} /> 120 XP</span><span><Clock3 size={13} /> 8 min</span><span><Star size={13} /> Beginner</span></div>
+      <button className="button-primary mission-cta" onClick={() => setView("science")}>Start mission <ArrowRight size={16} /></button>
+    </motion.div>
   );
 }
 
-function DailyMission({ openZone }) {
+function ContinueCard({ lesson, setView }) {
   return (
-    <aside className="side-column">
-      <div className="mission-card">
-        <div className="card-kicker"><span className="kicker-dot" /> TODAY'S MISSION</div>
-        <div className="mission-art">
-          <div className="mission-orbit" />
-          <div className="mission-crystal">✧</div>
-          <span className="mission-star star-a">✦</span>
-          <span className="mission-star star-b">·</span>
-          <span className="mission-star star-c">✧</span>
-        </div>
-        <h3>Force of nature</h3>
-        <p>Discover how force changes the motion of an object.</p>
-        <div className="mission-meta"><span>⚡ 120 XP</span><span>◷ 8 min</span></div>
-        <button className="primary-button full-button" onClick={() => openZone("science")}>Start mission <span>↗</span></button>
-      </div>
-      <div className="weekly-card">
-        <div className="section-heading compact">
-          <div><span className="eyebrow">YOUR ACTIVITY</span><h3>Weekly focus</h3></div>
-          <span className="tiny-badge">THIS WEEK</span>
-        </div>
-        <div className="week-bars">
-          {[{d:"M",h:34},{d:"T",h:58},{d:"W",h:44},{d:"T",h:80},{d:"F",h:64},{d:"S",h:92},{d:"S",h:20}].map((day, i) => (
-            <div className="week-day" key={i}>
-              <div className="week-track"><span style={{ height: day.h + "%" }} className={i === 5 ? "week-fill today" : "week-fill"} /></div>
-              <small>{day.d}</small>
-            </div>
-          ))}
-        </div>
-        <div className="weekly-foot"><span><b>4.5 hrs</b> learning time</span><span className="positive">+18% ↗</span></div>
-      </div>
-    </aside>
+    <motion.button className="continue-card glass-card" onClick={() => setView(lesson.zone)} whileHover={{ y: -4 }} transition={{ duration: .2 }}>
+      <div className={"continue-art " + lesson.color}><span>{lesson.icon}</span><div className="continue-art-orbit" /></div>
+      <div className="continue-main"><div className="continue-meta"><span>{lesson.subject.toUpperCase()}</span><i /> <small>{lesson.level}</small></div><strong>{lesson.title}</strong><small>{lesson.chapter}</small><div className="lesson-progress"><span style={{ width: lesson.progress + "%" }} /></div></div>
+      <div className="continue-right"><ProgressRing value={lesson.progress} size={50} /><small>{lesson.duration}</small></div><ArrowUpRight className="continue-arrow" size={18} />
+    </motion.button>
   );
 }
 
-function WorldView({ openZone, liteMode }) {
+function Dashboard({ setView, progress, searchQuery }) {
+  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
   return (
-    <>
-      <section className="welcome-row">
-        <div>
-          <div className="eyebrow"><span className="live-dot" /> YOUR PERSONAL LEARNING SPACE</div>
-          <h1>Ready to explore,<br /><span>Explorer?</span></h1>
-          <p className="welcome-copy">Every question is a doorway. Pick a world and see where curiosity takes you.</p>
-        </div>
-        <div className="level-card">
-          <div className="level-top"><span className="level-emblem">✧</span><div><small>YOUR CURRENT RANK</small><strong>Curious Mind <span>LV. 04</span></strong></div></div>
-          <div className="level-progress"><span style={{ width: "68%" }} /></div>
-          <div className="level-foot"><span>1,240 XP earned</span><span>1,800 XP to next level</span></div>
-        </div>
+    <motion.div className="page-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <section className="welcome-hero">
+        <div className="welcome-copy-block"><div className="eyebrow"><span className="live-dot" /> YOUR PERSONAL LEARNING SPACE</div><h1>Good to see you,<br /><span>Explorer.</span></h1><p>Ready to turn today's curiosity into tomorrow's superpower?</p><div className="welcome-actions"><button className="button-primary" onClick={() => setView("learning")}>Continue learning <ArrowRight size={16} /></button><button className="button-ghost" onClick={() => setView("focus")}><Timer size={15} /> Focus session</button></div></div>
+        <div className="hero-planet-wrap"><div className="hero-planet-ring ring-a" /><div className="hero-planet-ring ring-b" /><div className="hero-planet"><div className="hero-planet-land land-a" /><div className="hero-planet-land land-b" /><div className="hero-planet-light" /></div><motion.div className="hero-floating-card" animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }}><span><Flame size={15} fill="currentColor" /></span><div><strong>{progress.streak} days</strong><small>STREAK ON FIRE</small></div></motion.div><motion.div className="hero-floating-xp" animate={{ y: [0, 7, 0] }} transition={{ duration: 5, repeat: Infinity }}><Zap size={15} /><strong>+120 XP</strong></motion.div></div>
+        <div className="hero-level"><div className="hero-level-top"><div><small>YOUR CURRENT RANK</small><strong>Curious Mind <span>LV. 04</span></strong></div><ProgressRing value={68} size={54} /></div><div className="hero-level-bar"><span style={{ width: "68%" }} /></div><div className="hero-level-foot"><span>{progress.xp.toLocaleString()} XP earned</span><span>Next: 1,800 XP</span></div></div>
       </section>
-      <section className="stats-row">
-        <StatCard icon="⚡" label="TOTAL XP" value="1,240" detail="+120 this week" color="stat-violet" />
-        <StatCard icon="🎯" label="SKILLS MASTERED" value="12 / 20" detail="Keep your momentum" color="stat-cyan" />
-        <StatCard icon="🏆" label="QUESTS COMPLETE" value="08" detail="2 quests in progress" color="stat-gold" />
-        <StatCard icon="◷" label="LEARNING TIME" value="4.5 hrs" detail="This week" color="stat-pink" />
+      <section className="stats-grid">
+        <StatCard icon={Zap} label="TOTAL EXPERIENCE" value={progress.xp.toLocaleString()} detail="+120 this week" color="purple" delay={.05} />
+        <StatCard icon={Target} label="SKILLS MASTERED" value={progress.mastered + " / 20"} detail="Keep your momentum" color="blue" delay={.1} />
+        <StatCard icon={Trophy} label="QUESTS COMPLETE" value={String(progress.completedQuests).padStart(2, "0")} detail="New quests waiting" color="gold" delay={.15} />
+        <StatCard icon={Clock3} label="LEARNING TIME" value={(progress.focusMinutes / 60).toFixed(1) + " hrs"} detail="Focused learning" color="pink" delay={.2} />
       </section>
-      <section className="explore-layout">
-        <div className="world-column">
-          <div className="section-heading">
-            <div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div>
-            <span className="world-counter">05 <span>/ 05 WORLDS</span></span>
-          </div>
-          <WorldMap openZone={openZone} liteMode={liteMode} />
-          <div className="world-legend"><span><i className="legend-dot available" /> Available to explore</span><span><i className="legend-dot progress" /> Learning in progress</span><span>✦ More worlds coming soon</span></div>
-        </div>
-        <DailyMission openZone={openZone} />
+      <section className="dashboard-main-grid">
+        <div className="universe-column"><div className="section-title-row"><div><span className="eyebrow">CHOOSE YOUR ADVENTURE</span><h2>The learning universe</h2></div><button className="section-link" onClick={() => setView("learning")}>All worlds <ArrowUpRight size={14} /></button></div><WorldMap setView={setView} /><div className="world-legend"><span><i className="legend-available" /> Available to explore</span><span><i className="legend-progress" /> Learning in progress</span><span>✦ New worlds coming soon</span></div></div>
+        <div className="dashboard-side"><MissionCard setView={setView} progress={progress} /><div className="weekly-focus glass-card"><div className="section-title-row compact"><div><span className="eyebrow">YOUR ACTIVITY</span><h3>Weekly focus</h3></div><span className="mini-badge">THIS WEEK</span></div><div className="weekly-chart">{[{d:"M",h:35},{d:"T",h:58},{d:"W",h:43},{d:"T",h:80},{d:"F",h:62},{d:"S",h:94},{d:"S",h:26}].map((day, i) => <div className="weekly-day" key={i}><div className="weekly-track"><motion.span className={i === 5 ? "weekly-fill today" : "weekly-fill"} initial={{ height: 0 }} animate={{ height: day.h + "%" }} transition={{ delay: .2 + i * .07, duration: .6 }} /></div><small>{day.d}</small></div>)}</div><div className="weekly-foot"><span><b>4.5 hrs</b> this week</span><span className="positive">+18% <ArrowUpRight size={12} /></span></div></div></div>
       </section>
-      <section className="continue-section">
-        <div className="section-heading">
-          <div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div>
-          <button className="text-button" onClick={() => openZone("science")}>View learning path ↗</button>
-        </div>
-        <button className="continue-card" onClick={() => openZone("science")}>
-          <div className="continue-thumb"><span>⚛</span><i className="thumb-orbit" /></div>
-          <div className="continue-info"><span className="subject-tag">PHYSICS · CLASS 9</span><strong>Newton's Laws of Motion</strong><small>Lesson 03 · Force and acceleration</small><div className="continue-progress"><span /></div></div>
-          <div className="continue-percent"><strong>68%</strong><small>completed</small></div>
-          <span className="continue-arrow">→</span>
-        </button>
-      </section>
-    </>
+      <section className="continue-section"><div className="section-title-row"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><button className="section-link" onClick={() => setView("learning")}>View all lessons <ArrowRight size={14} /></button></div><div className="continue-list">{filtered.length ? filtered.slice(0, 3).map((lesson) => <ContinueCard key={lesson.id} lesson={lesson} setView={setView} />) : <div className="empty-search glass-card"><Search size={18} /><span>No lessons found for "{searchQuery}"</span></div>}</div></section>
+      <section className="bottom-promo"><div className="promo-icon"><Sparkles size={22} /></div><div><span className="eyebrow">A LITTLE HELP GOES A LONG WAY</span><strong>Stuck on a concept? Alo is one question away.</strong><small>Get a simple explanation, a hint, or a quick practice question.</small></div><button className="button-secondary" onClick={() => setView("mentor")}>Talk to Alo <ArrowUpRight size={15} /></button></section>
+    </motion.div>
   );
 }
 
-function ZoneHeader({ zone, onBack }) {
-  return (
-    <div className="zone-header">
-      <button className="back-button" onClick={onBack}>← <span>Back to universe</span></button>
-      <div className="zone-title-row">
-        <div className={"zone-big-icon " + zone.color}>{zone.icon}</div>
-        <div><span className="eyebrow">{zone.tag}</span><h1>{zone.title}</h1><p>{zone.subtitle}</p></div>
-      </div>
-    </div>
-  );
+function LearningPath({ setView, searchQuery }) {
+  const filtered = lessons.filter((lesson) => (lesson.title + " " + lesson.subject + " " + lesson.chapter).toLowerCase().includes(searchQuery.toLowerCase()));
+  return <motion.div className="page-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <PageIntro eyebrow="YOUR PERSONAL ROADMAP" title="A path built around curiosity." description="Small lessons, hands-on practice, and clear milestones. Progress at your own pace." action={<span className="path-level"><GraduationCap size={16} /> CLASS 9–10 · FOUNDATION</span>} />
+    <div className="path-overview glass-card"><div className="path-overview-icon"><BookOpen size={21} /></div><div><span className="eyebrow">YOUR LEARNING PATH</span><strong>Foundations of Science & Mathematics</strong><small>3 subjects · 12 modules · 36 short lessons</small></div><div className="path-overview-progress"><ProgressRing value={56} size={58} /><small>Overall progress</small></div></div>
+    <div className="subject-grid">{filtered.map((lesson, index) => <motion.button className={"subject-card glass-card " + lesson.color} key={lesson.id} onClick={() => setView(lesson.zone)} whileHover={{ y: -5 }} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .08 }}><div className="subject-card-top"><span className="subject-icon">{lesson.icon}</span><span className="subject-level">{lesson.level}</span></div><span className="eyebrow">{lesson.subject.toUpperCase()}</span><h3>{lesson.title}</h3><p>{lesson.chapter}. Learn with guided examples and interactive practice.</p><div className="subject-card-progress"><div><span>YOUR PROGRESS</span><b>{lesson.progress}%</b></div><i><em style={{ width: lesson.progress + "%" }} /></i></div><div className="subject-card-foot"><span><Clock3 size={13} /> {lesson.duration}</span><span>{lesson.progress ? "Continue lesson" : "Start lesson"} <ArrowUpRight size={14} /></span></div></motion.button>)}</div>
+    <div className="path-milestones glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR NEXT MILESTONES</span><h2>Every step unlocks a new skill.</h2></div><span className="mini-badge">3 OF 6 COMPLETE</span></div><div className="milestone-track">{["Explore", "Understand", "Practice", "Apply", "Master", "Teach"].map((step, i) => <div className={"milestone " + (i < 3 ? "done" : i === 3 ? "current" : "")} key={step}><span>{i < 3 ? <Check size={13} /> : i + 1}</span><small>{step}</small></div>)}</div></div>
+  </motion.div>;
 }
 
-function ScienceLab() {
-  const [force, setForce] = useState(12);
+function ZoneHeader({ zone, setView }) {
+  const Icon = zone.icon;
+  return <div className="zone-page-header"><button className="back-link" onClick={() => setView("dashboard")}><ArrowLeft size={15} /> Back to universe</button><div className="zone-heading"><div className={"zone-heading-icon " + zone.color}><Icon size={25} /></div><div><span className="eyebrow">{zone.eyebrow}</span><h1>{zone.title}</h1><p>{zone.subtitle}</p></div><span className="zone-reward"><Zap size={14} /> {zone.xp || "∞"} XP</span></div></div>;
+}
+
+function ScienceLab({ addXp, progress }) {
+  const [force, setForce] = useState(20);
   const [mass, setMass] = useState(4);
+  const [saved, setSaved] = useState(false);
   const acceleration = force / mass;
-  return (
-    <div className="lab-layout">
-      <div className="lab-main panel">
-        <div className="panel-heading"><div><span className="eyebrow">VIRTUAL EXPERIMENT 01</span><h2>Newton's second law</h2></div><span className="experiment-status"><i /> LIVE SIMULATION</span></div>
-        <p className="panel-intro">Change the applied force or the object's mass. Watch how its acceleration responds.</p>
-        <div className="physics-scene">
-          <div className="scene-label">FRICTIONLESS SURFACE <span>•</span> EXPERIMENT MODE</div>
-          <div className="physics-grid" />
-          <div className="force-arrow" style={{ width: Math.max(34, force * 4) + "px" }}><span>F = {force} N</span><i /></div>
-          <div className="physics-object" style={{ transform: "translateX(" + Math.min(force * 2.2, 76) + "px)" }}>
-            <div className="object-top" /><div className="object-front"><strong>{mass}</strong><small>kg</small></div><div className="object-side" />
-          </div>
-          <div className="scene-ground" />
-          <div className="scene-caption">OBJECT A <span>·</span> VARIABLE MASS</div>
-        </div>
-        <div className="formula-strip"><span>NEWTON'S LAW</span><strong>F = m × a</strong><span className="formula-note">Force = mass × acceleration</span></div>
-        <div className="experiment-controls">
-          <div className="control-group"><div className="control-label"><span>Applied force</span><strong>{force} <small>N</small></strong></div><input aria-label="Applied force" type="range" min="0" max="30" value={force} onChange={(e) => setForce(Number(e.target.value))} /><div className="range-labels"><small>0 N</small><small>30 N</small></div></div>
-          <div className="control-group"><div className="control-label"><span>Object mass</span><strong>{mass} <small>kg</small></strong></div><input aria-label="Object mass" type="range" min="1" max="10" value={mass} onChange={(e) => setMass(Number(e.target.value))} /><div className="range-labels"><small>1 kg</small><small>10 kg</small></div></div>
-        </div>
-      </div>
-      <div className="lab-side">
-        <div className="result-card panel"><span className="eyebrow">CALCULATED RESULT</span><div className="result-value">{acceleration.toFixed(2)}<small>m/s²</small></div><p>Acceleration of the object</p><div className="result-equation">{force} ÷ {mass} = <b>{acceleration.toFixed(2)}</b></div></div>
-        <div className="alo-card panel"><div className="alo-heading"><span className="alo-avatar">✦</span><div><strong>Alo's insight</strong><small>LEARNING COMPANION · DEMO</small></div><span className="online-indicator" /></div><p>{force === 0 ? "No force is being applied, so the object's acceleration is zero in this simplified experiment." : "With " + mass + " kg of mass and " + force + " N of force, acceleration is " + acceleration.toFixed(2) + " m/s². Keep the mass fixed and increase force to see acceleration rise."}</p><div className="insight-tip">✧ <span>Try doubling the force while keeping mass constant.</span></div></div>
-        <div className="concept-card"><span>REMEMBER THIS</span><strong>More force = more acceleration</strong><p>For the same mass, acceleration increases when the applied force increases.</p></div>
-      </div>
+  const motionDistance = Math.min(115, force * 3.1);
+  function saveExperiment() {
+    if (saved) return;
+    addXp(20, "experiment");
+    setSaved(true);
+  }
+  return <div className="zone-content">
+    <div className="science-layout"><div className="simulation-card glass-card"><div className="simulation-heading"><div><span className="eyebrow">VIRTUAL EXPERIMENT 01</span><h2>Newton's second law</h2></div><span className="live-simulation"><i /> LIVE SIMULATION</span></div><p className="simulation-intro">Change the applied force or the object's mass. Watch how its acceleration responds in real time.</p>
+      <div className="physics-stage"><div className="stage-stars-mini" /><div className="stage-label">FRICTIONLESS SURFACE <i /> EXPERIMENT MODE</div><div className="physics-grid-floor" /><div className="vector-arrow" style={{ width: Math.max(20, force * 4.2) + "px" }}><span>F = {force} N</span><i /></div><motion.div className="physics-cube" animate={{ x: motionDistance }} transition={{ type: "spring", stiffness: 65, damping: 14 }}><div className="cube-top" /><div className="cube-front"><strong>{mass}</strong><small>kg</small></div><div className="cube-side" /></motion.div><div className="stage-floor-line" /><div className="stage-object-label">OBJECT A · VARIABLE MASS</div><div className="stage-measure"><span>ACCELERATION</span><strong>{acceleration.toFixed(2)} <small>m/s²</small></strong></div></div>
+      <div className="formula-card"><span>NEWTON'S SECOND LAW</span><strong>F = m × a</strong><small>Force = mass × acceleration</small></div>
+      <div className="experiment-controls"><div className="range-control"><div><label htmlFor="force-range">Applied force</label><strong>{force} <small>N</small></strong></div><input id="force-range" type="range" min="0" max="30" value={force} onChange={(e) => { setForce(Number(e.target.value)); setSaved(false); }} /><div className="range-labels"><small>0 N</small><small>30 N</small></div></div><div className="range-control"><div><label htmlFor="mass-range">Object mass</label><strong>{mass} <small>kg</small></strong></div><input id="mass-range" type="range" min="1" max="10" value={mass} onChange={(e) => { setMass(Number(e.target.value)); setSaved(false); }} /><div className="range-labels"><small>1 kg</small><small>10 kg</small></div></div></div>
+      <div className="simulation-actions"><button className="button-ghost" onClick={() => { setForce(20); setMass(4); setSaved(false); }}><RotateCcw size={14} /> Reset experiment</button><button className="button-primary" onClick={saveExperiment} disabled={saved}>{saved ? <><Check size={15} /> Result saved</> : <>Save result <Plus size={15} /> +20 XP</>}</button></div>
     </div>
-  );
+    <div className="science-side"><div className="result-panel glass-card"><span className="eyebrow">CALCULATED RESULT</span><div className="result-number">{acceleration.toFixed(2)}<small>m/s²</small></div><p>Acceleration of the object</p><div className="result-equation">{force} ÷ {mass} = <b>{acceleration.toFixed(2)}</b></div><div className="result-insight"><Lightbulb size={15} /><span>{force === 0 ? "No net force means no acceleration in this simplified model." : acceleration > 6 ? "That's a strong acceleration! Notice how a smaller mass responds more quickly." : "Try doubling the force while keeping mass constant to see acceleration rise."}</span></div></div>
+      <div className="alo-insight glass-card"><div className="alo-mini-heading"><span className="alo-mini-avatar"><Sparkles size={15} /></span><div><strong>Alo's insight</strong><small>LEARNING COMPANION</small></div><i /></div><p>{mass} kg-এর বস্তুর উপর {force} N বল প্রয়োগ করলে ত্বরণ হবে {acceleration.toFixed(2)} m/s²। ভর একই রেখে বল বাড়ালে ত্বরণও বাড়বে।</p><span className="insight-tag">✦ TRY THIS: CHANGE ONE VARIABLE</span></div>
+      <div className="concept-panel"><span>REMEMBER THIS</span><strong>More force = more acceleration</strong><p>For the same mass, acceleration increases when the applied force increases.</p></div>
+    </div></div>
+  </div>;
 }
 
-function MathArena() {
-  const [choice, setChoice] = useState("");
+function MathArena({ addXp }) {
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selected, setSelected] = useState(-1);
   const [checked, setChecked] = useState(false);
-  const correct = choice === "4";
-  return (
-    <div className="math-layout">
-      <div className="math-hero panel"><span className="eyebrow">LEVEL 02 · ALGEBRA GATE</span><div className="math-symbol">π</div><h2>Unlock the pattern</h2><p>Use what you know. Find the missing value to open the next gate.</p><div className="math-sequence"><span>3x + 5</span><i>=</i><b>17</b></div><div className="math-answer-grid">{["3","4","5","6"].map((answer) => <button key={answer} className={choice === answer ? "answer-choice selected" : "answer-choice"} onClick={() => { setChoice(answer); setChecked(false); }}>{answer}</button>)}</div><button className="primary-button" disabled={!choice} onClick={() => setChecked(true)}>Check answer <span>→</span></button>{checked && <div className={correct ? "feedback correct" : "feedback incorrect"}>{correct ? "✦ Correct! x = 4. Gate unlocked. +40 XP" : "Not quite. Subtract 5 first, then divide both sides by 3."}</div>}</div>
-      <div className="math-side"><div className="panel skill-panel"><span className="eyebrow">YOUR MATH SKILLS</span><h3>Building momentum</h3><div className="skill-line"><span>Number sense</span><b>82%</b><i><em style={{ width: "82%" }} /></i></div><div className="skill-line"><span>Algebra</span><b>54%</b><i><em style={{ width: "54%" }} /></i></div><div className="skill-line"><span>Geometry</span><b>36%</b><i><em style={{ width: "36%" }} /></i></div></div><div className="alo-card panel"><div className="alo-heading"><span className="alo-avatar">✦</span><div><strong>Need a hint?</strong><small>ALO'S GUIDANCE</small></div></div><p>First subtract 5 from both sides. Then divide by 3 to isolate x. What value do you get?</p></div></div>
-    </div>
-  );
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const question = quizQuestions[questionIndex];
+  const correct = selected === question.answer;
+  function submit() {
+    if (selected < 0 || checked) return;
+    setChecked(true);
+    if (correct) setScore((s) => s + 1);
+  }
+  function next() {
+    if (questionIndex === quizQuestions.length - 1) {
+      setFinished(true);
+      if (score + (correct ? 0 : 0) >= 2) addXp(50, "math");
+      return;
+    }
+    setQuestionIndex((i) => i + 1);
+    setSelected(-1);
+    setChecked(false);
+  }
+  function restart() { setQuestionIndex(0); setSelected(-1); setChecked(false); setScore(0); setFinished(false); }
+  return <div className="zone-content math-arena-layout"><div className="math-challenge-card glass-card"><div className="math-challenge-top"><span className="eyebrow">LEVEL 02 · THINKING GATE</span><span className="mini-badge">+50 XP REWARD</span></div>{!finished ? <><div className="math-gate-symbol">π</div><h2>Unlock the pattern.</h2><p>Take your time. Choose the answer that makes sense, then see why it works.</p><div className="math-progress-label"><span>QUESTION {questionIndex + 1} OF {quizQuestions.length}</span><span>{score} CORRECT</span></div><div className="math-progress-track"><i style={{ width: ((questionIndex + 1) / quizQuestions.length * 100) + "%" }} /></div><h3 className="math-question">{question.question}</h3><div className="math-answer-list">{question.choices.map((choice, index) => <button key={choice} className={"math-answer" + (selected === index ? " selected" : "") + (checked && index === question.answer ? " right-answer" : "") + (checked && selected === index && !correct ? " wrong-answer" : "")} onClick={() => { if (!checked) setSelected(index); }}><span>{String.fromCharCode(65 + index)}</span>{choice}<i>{checked && index === question.answer ? <CheckCircle2 size={17} /> : selected === index ? "●" : "○"}</i></button>)}</div>{checked && <div className={"answer-explanation " + (correct ? "good" : "try-again")}><strong>{correct ? "That's right! ✨" : "Let's learn from this."}</strong><p>{question.explanation}</p></div>}<div className="math-actions">{!checked ? <button className="button-primary" disabled={selected < 0} onClick={submit}>Check answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={next}>{questionIndex === quizQuestions.length - 1 ? "See my result" : "Next question"} <ArrowRight size={15} /></button>}</div></> : <div className="quiz-finished"><div className="finish-trophy"><Trophy size={38} /></div><span className="eyebrow">GATE COMPLETE</span><h2>{score} / {quizQuestions.length} correct</h2><p>{score === 3 ? "Brilliant work! You mastered every question." : "Good effort. Review the explanations and give it another try."}</p><button className="button-primary" onClick={restart}><RotateCcw size={15} /> Try again</button></div>}</div><div className="math-side-stack"><div className="math-tip-card glass-card"><div className="tip-icon"><Lightbulb size={18} /></div><span className="eyebrow">ALO'S STUDY TIP</span><h3>Don't rush the answer.</h3><p>Read the question twice. Identify what is known, what is missing, and which rule connects them.</p></div><div className="math-skill-card glass-card"><span className="eyebrow">SKILL POWER</span><h3>Building momentum</h3>{[{label:"Number sense",value:82},{label:"Algebra",value:54},{label:"Problem solving",value:67}].map((skill) => <div className="skill-meter" key={skill.label}><div><span>{skill.label}</span><b>{skill.value}%</b></div><i><em style={{ width: skill.value + "%" }} /></i></div>)}</div></div></div>;
 }
 
-function MentorZone() {
-  const [messages, setMessages] = useState([{ from: "alo", text: "Hey there, explorer! ✨ I'm Alo. What are you curious about today?" }]);
-  const [draft, setDraft] = useState("");
+function makeAloReply(text, language) {
+  const q = text.toLowerCase();
+  if (q.includes("gravity") || q.includes("মাধ্যাকর্ষণ")) return language === "bn" ? "মাধ্যাকর্ষণ হলো এমন একটি আকর্ষণ বল, যা ভরযুক্ত দুটি বস্তুকে একে অপরের দিকে টানে। পৃথিবীর মাধ্যাকর্ষণ আমাদের মাটিতে ধরে রাখে এবং বস্তু নিচে পড়ে। উদাহরণ: হাত থেকে বল ছেড়ে দিলে তা মাটিতে পড়ে। 🌍" : "Gravity is the attractive force between objects that have mass. Earth's gravity pulls objects toward its centre — that's why a ball falls when you let go. Try dropping a pencil (safely!) and notice the direction it moves. 🌍";
+  if (q.includes("force") || q.includes("নিউটন") || q.includes("বল")) return language === "bn" ? "নিউটনের দ্বিতীয় সূত্র অনুযায়ী, বল = ভর × ত্বরণ (F = ma)। একই ভরের বস্তুর উপর বেশি বল দিলে বেশি ত্বরণ হবে। আবার একই বলের ক্ষেত্রে ভর বেশি হলে ত্বরণ কম হবে।" : "Newton's second law says F = m × a. Force equals mass multiplied by acceleration. For the same mass, more force means more acceleration. For the same force, a heavier object accelerates less. Want to test it in the Science Lab?";
+  if (q.includes("fraction") || q.includes("ভগ্নাংশ")) return language === "bn" ? "ভগ্নাংশ একটি সম্পূর্ণ অংশের কতটুকু বোঝায়। যেমন ১/২ মানে দুটি সমান অংশের একটি। পিৎজাকে ৪ ভাগ করলে ১ টুকরা হলো ১/৪। লব (উপরে) অংশের সংখ্যা, হর (নিচে) মোট সমান অংশের সংখ্যা বোঝায়। 🍕" : "A fraction represents part of a whole. In 1/4, the 4 (denominator) tells you the whole is split into four equal parts, and the 1 (numerator) tells you we're looking at one part. Imagine one slice of a pizza cut into four equal slices. 🍕";
+  if (q.includes("quiz") || q.includes("কুইজ")) return language === "bn" ? "চলো একটি ছোট কুইজ করি! ৪ কেজি ভরের একটি বস্তুর উপর ২০ নিউটন বল প্রয়োগ করা হলে ত্বরণ কত হবে? সূত্র: a = F ÷ m।" : "Quick challenge! A 4 kg object experiences a 20 N force. What is its acceleration? Hint: use a = F ÷ m. You can test your answer in Math Arena.";
+  if (q.includes("cell") || q.includes("কোষ")) return language === "bn" ? "কোষ হলো জীবদেহের গঠন ও কাজের মৌলিক একক। নিউক্লিয়াস কোষের কার্যক্রম নিয়ন্ত্রণ করে, আর মাইটোকন্ড্রিয়া শক্তি উৎপাদনে সাহায্য করে। প্রতিটি অঙ্গাণুর আলাদা কাজ আছে। 🧬" : "A cell is the basic structural and functional unit of life. The nucleus stores genetic information and helps control cell activities. Mitochondria release usable energy. Think of a cell as a tiny city where every organelle has a job. 🧬";
+  return language === "bn" ? "দারুণ প্রশ্ন! 🌱 চলো ধাপে ধাপে বুঝি। প্রথমে বলো, এই বিষয়টি সম্পর্কে তুমি আগে থেকে কী জানো? আমি তোমাকে সহজ উদাহরণ ও ছোট ছোট ইঙ্গিত দিয়ে সাহায্য করব।" : "Great question! 🌱 Let's break it into smaller steps. First, tell me what you already know about this topic. I'll help you connect the ideas with a simple example, then we can try a quick practice question.";
+}
+
+function MentorRoom() {
   const [language, setLanguage] = useState("en");
-  const prompts = language === "bn"
-    ? ["মাধ্যাকর্ষণ বাংলায় বোঝাও", "আমাকে একটি বিজ্ঞান কুইজ দাও", "ভগ্নাংশ বুঝতে পারছি না"]
-    : ["Explain gravity in Bangla", "Give me a science quiz", "I don't understand fractions"];
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState([{ from: "alo", text: "Hey, explorer! ✨ I'm Alo. Ask me about science, maths or anything you're curious about. We can learn in বাংলা or English." }]);
+  const [thinking, setThinking] = useState(false);
+  const prompts = language === "bn" ? ["মাধ্যাকর্ষণ কী?", "নিউটনের সূত্র বোঝাও", "একটি কুইজ দাও"] : ["Explain gravity simply", "Help me understand force", "Give me a quick quiz"];
   function send(text) {
     const clean = text.trim();
-    if (!clean) return;
-    const reply = language === "bn"
-      ? "দারুণ প্রশ্ন! চলো বিষয়টি ছোট ছোট ধাপে বুঝি। প্রথমে বলো, এই বিষয়টি সম্পর্কে তুমি আগে থেকে কী জানো? তারপর আমরা একটি উদাহরণ দেখব। 🌱"
-      : "Great question! Let's break it into smaller steps. First, tell me what you already understand about this topic. Then we can explore an example together. 🌱";
-    setMessages((current) => [...current, { from: "you", text: clean }, { from: "alo", text: reply }]);
+    if (!clean || thinking) return;
+    setMessages((current) => [...current, { from: "you", text: clean }]);
     setDraft("");
+    setThinking(true);
+    window.setTimeout(() => {
+      setMessages((current) => [...current, { from: "alo", text: makeAloReply(clean, language) }]);
+      setThinking(false);
+    }, 650);
   }
-  return (
-    <div className="mentor-layout">
-      <div className="mentor-profile panel"><div className="mentor-orb"><span>✦</span><i /><b /></div><span className="eyebrow">YOUR LEARNING COMPANION</span><h2>Meet Alo.</h2><p>A friendly guide for curious minds. Ask questions, explore ideas and learn at your own pace.</p><div className="mentor-tags"><span>বাংলা + English</span><span>Patient explanations</span><span>Step-by-step hints</span></div><div className="demo-disclaimer">Prototype preview: Alo's replies are scripted examples, not live AI responses.</div></div>
-      <div className="chat-panel panel"><div className="chat-top"><div><strong>Chat with Alo</strong><small><i /> READY TO EXPLORE</small></div><div className="chat-tools"><button className={language === "bn" ? "chat-language active" : "chat-language"} onClick={() => setLanguage("bn")}>বাংলা</button><button className={language === "en" ? "chat-language active" : "chat-language"} onClick={() => setLanguage("en")}>EN</button></div></div><div className="chat-messages">{messages.map((message, index) => <div className={"chat-message " + message.from} key={index}><span className="chat-avatar">{message.from === "alo" ? "✦" : "E"}</span><div><small>{message.from === "alo" ? "ALO" : "YOU"}</small><p>{message.text}</p></div></div>)}</div><div className="prompt-chips">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div><form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask anything you're curious about..." /><button type="submit" aria-label="Send message">↑</button></form></div>
-    </div>
-  );
+  return <div className="zone-content mentor-layout"><div className="mentor-welcome glass-card"><div className="mentor-orb"><div className="mentor-orb-core"><Sparkles size={43} /></div><i className="mentor-orbit orbit-one" /><i className="mentor-orbit orbit-two" /><span className="mentor-orb-star star-a">✦</span><span className="mentor-orb-star star-b">✧</span></div><span className="eyebrow">YOUR PERSONAL LEARNING COMPANION</span><h2>Meet Alo.</h2><p>A patient study buddy who makes complex ideas feel simple. Ask questions, request hints, or practise a concept together.</p><div className="mentor-capabilities"><span><Heart size={13} /> Patient explanations</span><span><Lightbulb size={13} /> Step-by-step hints</span><span><GraduationCap size={13} /> Study support</span></div><div className="prototype-note"><ShieldCheck size={14} /> Prototype preview: Alo uses local example responses. A live AI model is not connected yet.</div></div>
+    <div className="chat-window glass-card"><div className="chat-header"><div className="chat-identity"><span className="chat-avatar"><Sparkles size={17} /></span><div><strong>Chat with Alo</strong><small><i /> READY TO EXPLORE</small></div></div><div className="language-switch"><button className={language === "bn" ? "active" : ""} onClick={() => setLanguage("bn")}>বাংলা</button><button className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")}>EN</button></div></div><div className="chat-thread">{messages.map((message, index) => <motion.div className={"chat-bubble-row " + message.from} key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}><span className="chat-bubble-avatar">{message.from === "alo" ? <Sparkles size={13} /> : "E"}</span><div className="chat-bubble"><small>{message.from === "alo" ? "ALO" : "YOU"}</small><p>{message.text}</p></div></motion.div>)}{thinking && <div className="chat-bubble-row"><span className="chat-bubble-avatar"><Sparkles size={13} /></span><div className="typing-indicator"><i /><i /><i /></div></div>}</div><div className="quick-prompts">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div><form className="chat-composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={language === "bn" ? "যেকোনো প্রশ্ন করো..." : "Ask anything you're curious about..."} /><button type="submit" disabled={!draft.trim() || thinking} aria-label="Send message"><Send size={16} /></button></form><div className="chat-footer-note"><LockKeyhole size={11} /> Your demo conversation stays in this browser session.</div></div></div>;
 }
 
-function ChallengeZone() {
-  const [selected, setSelected] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const answers = [{ value: "A", text: "The object's colour" }, { value: "B", text: "The object's mass and acceleration" }, { value: "C", text: "The object's temperature" }];
-  return (
-    <div className="challenge-layout">
-      <div className="challenge-banner panel"><div><span className="eyebrow">DAILY QUEST · PHYSICS</span><h2>The force challenge</h2><p>One question. One new skill. Keep your streak alive.</p><div className="quest-rewards"><span>⚡ 120 XP</span><span>◷ 3 MIN</span><span>✦ BEGINNER</span></div></div><div className="challenge-trophy">🏆</div></div>
-      <div className="quiz-card panel"><div className="quiz-progress"><span>QUESTION 01</span><span>1 OF 3</span></div><div className="quiz-progress-track"><i /></div><h3>According to Newton's second law, the net force on an object is equal to...</h3><div className="quiz-options">{answers.map((answer) => <button key={answer.value} className={selected === answer.value ? "quiz-option selected" : "quiz-option"} onClick={() => { setSelected(answer.value); setSubmitted(false); }}><span>{answer.value}</span>{answer.text}<i>{selected === answer.value ? "●" : "○"}</i></button>)}</div><button className="primary-button" disabled={!selected} onClick={() => setSubmitted(true)}>Submit answer <span>→</span></button>{submitted && <div className={selected === "B" ? "feedback correct" : "feedback incorrect"}>{selected === "B" ? "Correct! Force equals mass multiplied by acceleration. +120 XP" : "Almost! Remember the formula F = m × a. Give it another try."}</div>}</div>
-    </div>
-  );
+function ChallengeZone({ addXp, progress }) {
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState(-1);
+  const [answered, setAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const questions = [
+    { subject: "PHYSICS", q: "Which quantity is measured in newtons (N)?", options: ["Mass", "Force", "Velocity", "Time"], answer: 1, why: "The newton (N) is the SI unit of force." },
+    { subject: "BIOLOGY", q: "Which part of a cell contains most of its genetic material?", options: ["Nucleus", "Cell membrane", "Cytoplasm", "Vacuole"], answer: 0, why: "The nucleus contains most of the cell's DNA in eukaryotic cells." },
+    { subject: "MATHEMATICS", q: "What is 15% of 200?", options: ["15", "20", "30", "45"], answer: 2, why: "15% = 0.15, and 0.15 × 200 = 30." }
+  ];
+  const current = questions[index];
+  function submit() { if (choice < 0 || answered) return; setAnswered(true); if (choice === current.answer) setScore((s) => s + 1); }
+  function next() {
+    if (index === questions.length - 1) { setFinished(true); addXp(60, "quest"); return; }
+    setIndex((i) => i + 1); setChoice(-1); setAnswered(false);
+  }
+  function reset() { setIndex(0); setChoice(-1); setAnswered(false); setScore(0); setFinished(false); }
+  return <div className="zone-content challenge-layout"><div className="challenge-banner glass-card"><div><span className="eyebrow">DAILY QUEST · MIXED SUBJECTS</span><h2>Three questions. One sharper mind.</h2><p>Test what you know and earn experience for showing up.</p><div className="quest-reward-row"><span><Zap size={13} /> 60 XP</span><span><Clock3 size={13} /> 3–5 MIN</span><span><Star size={13} /> FOUNDATION</span></div></div><div className="challenge-trophy"><Trophy size={54} /></div></div>
+    <div className="quest-quiz glass-card">{!finished ? <><div className="quiz-topline"><span>QUESTION {index + 1} / {questions.length}</span><span>{score} CORRECT SO FAR</span></div><div className="quiz-step-track"><i style={{ width: ((index + 1) / questions.length * 100) + "%" }} /></div><span className="quiz-subject">{current.subject} · DAILY KNOWLEDGE CHECK</span><h3>{current.q}</h3><div className="quest-options">{current.options.map((option, i) => <button key={option} className={"quest-option" + (choice === i ? " selected" : "") + (answered && i === current.answer ? " correct" : "") + (answered && choice === i && choice !== current.answer ? " incorrect" : "")} onClick={() => !answered && setChoice(i)}><span>{String.fromCharCode(65 + i)}</span>{option}<i>{answered && i === current.answer ? <CheckCircle2 size={17} /> : choice === i ? "●" : "○"}</i></button>)}</div>{answered && <div className="quest-feedback"><strong>{choice === current.answer ? "Correct! Great thinking." : "Good try — here's why."}</strong><p>{current.why}</p></div>}<div className="quest-quiz-actions">{!answered ? <button className="button-primary" disabled={choice < 0} onClick={submit}>Check answer <ArrowRight size={15} /></button> : <button className="button-primary" onClick={next}>{index === questions.length - 1 ? "Finish quest" : "Next question"} <ArrowRight size={15} /></button>}</div></> : <div className="quest-complete"><div className="complete-burst"><Sparkles size={36} /></div><span className="eyebrow">QUEST COMPLETE</span><h2>{score} / {questions.length} correct</h2><p>You showed up, tried, and learned. That's a win.</p><div className="earned-xp"><Zap size={15} /> +60 XP earned</div><button className="button-primary" onClick={reset}>Play again <RotateCcw size={15} /></button></div>}</div>
+    <div className="quest-stats-row"><div><Flame size={17} /><span><strong>{progress.streak} days</strong><small>Current streak</small></span></div><div><Trophy size={17} /><span><strong>{progress.completedQuests}</strong><small>Quests completed</small></span></div><div><Zap size={17} /><span><strong>{progress.xp.toLocaleString()} XP</strong><small>Total experience</small></span></div></div>
+  </div>;
 }
 
-function ProgressZone() {
-  const skills = [{ name: "Physics", value: 68, color: "cyan" }, { name: "Mathematics", value: 54, color: "violet" }, { name: "Chemistry", value: 82, color: "green" }, { name: "Biology", value: 36, color: "orange" }];
-  return (
-    <div className="progress-layout"><div className="panel mastery-panel"><span className="eyebrow">YOUR KNOWLEDGE MAP</span><h2>Every step counts.</h2><p className="panel-intro">A snapshot of your learning journey. Keep exploring to strengthen each skill.</p>{skills.map((skill) => <div className="mastery-row" key={skill.name}><div><span>{skill.name}</span><b>{skill.value}%</b></div><i className={"mastery-track " + skill.color}><em style={{ width: skill.value + "%" }} /></i></div>)}</div><div className="progress-side"><div className="panel achievement-panel"><span className="eyebrow">RECENT ACHIEVEMENT</span><div className="achievement-medal">🏅</div><h3>Curiosity streak</h3><p>You've shown up to learn 7 days in a row. That's how mastery begins.</p><span className="achievement-tag">STREAK KEEPER</span></div><div className="panel next-step"><span className="eyebrow">SUGGESTED NEXT STEP</span><h3>Strengthen your biology basics</h3><p>Try a 10-minute cell structure exploration.</p><span>Recommended from your learning activity ↗</span></div></div></div>
-  );
+function Flashcards({ addXp }) {
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [known, setKnown] = useState([]);
+  const card = flashcards[index];
+  function markKnown() {
+    if (!known.includes(card.front)) { setKnown((list) => [...list, card.front]); addXp(10, "flashcard"); }
+    next();
+  }
+  function next() { setIndex((i) => (i + 1) % flashcards.length); setFlipped(false); }
+  function previous() { setIndex((i) => (i - 1 + flashcards.length) % flashcards.length); setFlipped(false); }
+  return <div className="zone-content flashcard-layout"><div className="flashcard-intro glass-card"><div className="flash-garden-art"><div className="garden-orbit" /><div className="garden-flower">✿</div><span className="garden-spark spark-one">✦</span><span className="garden-spark spark-two">✧</span></div><span className="eyebrow">SMART REVISION SPACE</span><h2>Grow what you know.</h2><p>Active recall helps you remember ideas longer. Flip a card, try to explain it, then mark what you've mastered.</p><div className="flash-stats"><div><strong>{known.length} / {flashcards.length}</strong><small>CARDS MASTERED</small></div><div><strong>{Math.round(known.length / flashcards.length * 100)}%</strong><small>DECK PROGRESS</small></div></div><div className="flash-progress"><i style={{ width: (known.length / flashcards.length * 100) + "%" }} /></div></div>
+    <div className="flash-study"><div className="flash-study-head"><div><span className="eyebrow">FOUNDATION DECK</span><h3>Core concepts</h3></div><span className="mini-badge">{index + 1} OF {flashcards.length}</span></div><motion.button className={"flashcard " + (flipped ? "flipped" : "")} onClick={() => setFlipped(!flipped)} whileHover={{ y: -4 }}><AnimatePresence mode="wait"><motion.div className="flashcard-inner-content" key={flipped ? "back" : "front"} initial={{ opacity: 0, rotateY: -15 }} animate={{ opacity: 1, rotateY: 0 }} exit={{ opacity: 0, rotateY: 15 }} transition={{ duration: .22 }}><span className="flashcard-category">{card.category}</span>{flipped ? <><strong className="flashcard-definition">{card.back}</strong><small className="tap-hint">TAP TO SEE TERM</small></> : <><strong className="flashcard-term">{card.front}</strong><small className="tap-hint">TAP TO REVEAL DEFINITION</small></>}</motion.div></AnimatePresence><span className="flashcard-corner"><Sparkles size={18} /></span></motion.button><div className="flash-controls"><button className="button-ghost" onClick={previous}><ArrowLeft size={15} /> Previous</button><button className="button-primary" onClick={markKnown}><Check size={15} /> I know this <Zap size={13} /></button><button className="flash-next" onClick={next} aria-label="Next card"><ArrowRight size={17} /></button></div><div className="flashcard-tip"><Lightbulb size={15} /><span>Say the definition in your own words before you flip the card. That's active recall!</span></div></div>
+  </div>;
 }
 
-function ZoneView({ zoneId, setView }) {
-  const zone = destinations.find((item) => item.id === zoneId) || destinations[0];
-  return (
-    <>
-      <ZoneHeader zone={zone} onBack={() => setView("world")} />
-      {zoneId === "science" && <ScienceLab />}
-      {zoneId === "math" && <MathArena />}
-      {zoneId === "mentor" && <MentorZone />}
-      {zoneId === "challenge" && <ChallengeZone />}
-      {zoneId === "progress" && <ProgressZone />}
-    </>
-  );
+function FocusMode({ progress, addXp }) {
+  const [duration, setDuration] = useState(25);
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const [running, setRunning] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  useEffect(() => {
+    if (!running) return undefined;
+    if (secondsLeft <= 0) {
+      setRunning(false);
+      setCompleted(true);
+      addXp(50, "focus");
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [running, secondsLeft, addXp]);
+  const total = duration * 60;
+  const percent = 1 - secondsLeft / total;
+  const circumference = 2 * Math.PI * 104;
+  const display = String(Math.floor(secondsLeft / 60)).padStart(2, "0") + ":" + String(secondsLeft % 60).padStart(2, "0");
+  function chooseDuration(value) { if (running) return; setDuration(value); setSecondsLeft(value * 60); setCompleted(false); }
+  function reset() { setRunning(false); setSecondsLeft(duration * 60); setCompleted(false); }
+  return <div className="zone-content focus-layout"><div className="focus-main glass-card"><span className="eyebrow">DEEP WORK · DISTRACTION-FREE</span><h2>Make space to focus.</h2><p>One task. One session. Your future self will thank you.</p><div className="timer-wrap"><svg viewBox="0 0 240 240" className="timer-svg"><circle cx="120" cy="120" r="104" className="timer-track" /><motion.circle cx="120" cy="120" r="104" className="timer-progress" strokeDasharray={circumference} animate={{ strokeDashoffset: circumference * (1 - percent) }} transition={{ duration: .35 }} /></svg><div className="timer-center"><span>{completed ? "SESSION COMPLETE" : running ? "STAY IN THE FLOW" : "READY WHEN YOU ARE"}</span><strong>{display}</strong><small>{completed ? "You did it. +50 XP" : "FOCUS TIMER"}</small></div></div><div className="timer-presets">{[15, 25, 45].map((time) => <button key={time} className={duration === time ? "active" : ""} onClick={() => chooseDuration(time)}>{time} min</button>)}</div><div className="timer-actions"><button className="button-primary timer-main-button" onClick={() => { if (completed) reset(); else setRunning(!running); }}>{completed ? <><RotateCcw size={16} /> Start again</> : running ? <><Pause size={16} /> Pause session</> : <><Play size={16} fill="currentColor" /> Start focus</>}</button><button className="button-ghost" onClick={reset}><RotateCcw size={15} /> Reset</button></div></div><div className="focus-side"><div className="focus-task glass-card"><span className="eyebrow">YOUR FOCUS PLAN</span><h3>Before you begin</h3><ul><li><CheckCircle2 size={15} /> Choose one topic to work on</li><li><CheckCircle2 size={15} /> Put distractions away</li><li><CheckCircle2 size={15} /> Take a short break afterwards</li></ul><div className="focus-quote">“Small steps every day add up to big change.”</div></div><div className="focus-stats glass-card"><span className="eyebrow">YOUR FOCUS HABIT</span><div><strong>{(progress.focusMinutes / 60).toFixed(1)} hrs</strong><small>Total focused time</small></div><div><strong>{progress.streak} days</strong><small>Learning streak</small></div></div></div></div>;
+}
+
+function ProgressObservatory({ progress, setView }) {
+  const skills = [{ name: "Physics", value: 68, color: "cyan" }, { name: "Mathematics", value: 54, color: "violet" }, { name: "Biology", value: 82, color: "green" }, { name: "Problem solving", value: 36, color: "orange" }];
+  const badges = [{ icon: Flame, title: "Streak keeper", desc: "7 days of curiosity", earned: true }, { icon: FlaskConical, title: "Lab explorer", desc: "Tried a simulation", earned: progress.experiments > 0 }, { icon: Brain, title: "Quick thinker", desc: "Complete a quiz", earned: progress.completedQuests > 8 }, { icon: BookOpen, title: "Knowledge seeker", desc: "Complete 5 lessons", earned: progress.lessonsCompleted >= 5 }];
+  return <div className="page-content"><PageIntro eyebrow="YOUR GROWTH, VISUALIZED" title="Look how far you've come." description="Learning isn't a race. Every experiment, question and revision is progress." action={<span className="path-level"><Activity size={15} /> LEARNER REPORT</span>} /><div className="progress-overview-grid"><div className="progress-total glass-card"><span className="eyebrow">TOTAL EXPERIENCE</span><div className="big-xp">{progress.xp.toLocaleString()} <small>XP</small></div><p>Every small learning action adds up. Keep collecting experience as you explore.</p><div className="xp-level-bar"><i style={{ width: Math.min(100, progress.xp % 1800 / 1800 * 100) + "%" }} /></div><div className="xp-level-foot"><span>LEVEL 04 · CURIOUS MIND</span><span>{Math.max(0, 1800 - progress.xp % 1800)} XP to next level</span></div></div><div className="progress-streak glass-card"><div className="streak-icon"><Flame size={25} fill="currentColor" /></div><span className="eyebrow">CURRENT STREAK</span><strong>{progress.streak} <small>days</small></strong><p>You've been showing up. Protect that learning habit.</p><div className="streak-week">{["M","T","W","T","F","S","S"].map((d,i)=><span className={i < Math.min(7, progress.streak) ? "active" : ""} key={i}>{i < Math.min(7, progress.streak) ? <Check size={12} /> : d}</span>)}</div></div></div>
+    <div className="progress-detail-grid"><div className="mastery-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">YOUR KNOWLEDGE MAP</span><h2>Skills in bloom</h2></div><span className="mini-badge">4 SKILLS</span></div>{skills.map((skill) => <div className="mastery-item" key={skill.name}><div><span>{skill.name}</span><b>{skill.value}%</b></div><i className={"mastery-bar " + skill.color}><em style={{ width: skill.value + "%" }} /></i></div>)}</div><div className="achievements-panel glass-card"><div className="section-title-row"><div><span className="eyebrow">MILESTONES & BADGES</span><h2>Your achievements</h2></div></div><div className="badge-grid">{badges.map((badge) => { const Icon = badge.icon; return <div className={"achievement-badge " + (badge.earned ? "earned" : "locked")} key={badge.title}><span><Icon size={19} /></span><strong>{badge.title}</strong><small>{badge.desc}</small>{!badge.earned && <i><LockKeyhole size={11} /></i>}</div>; })}</div></div></div><div className="progress-next glass-card"><div className="next-step-icon"><Sparkles size={19} /></div><div><span className="eyebrow">YOUR NEXT ADVENTURE</span><strong>Ready to strengthen your memory?</strong><small>Try a quick flashcard revision session and earn XP.</small></div><button className="button-secondary" onClick={() => setView("flashcards")}>Open memory garden <ArrowUpRight size={14} /></button></div></div>;
+}
+
+function Onboarding({ onFinish }) {
+  const [name, setName] = useState("Explorer");
+  const [level, setLevel] = useState("Class 9–10");
+  return <motion.div className="onboarding-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.div className="onboarding-card glass-card" initial={{ opacity: 0, y: 24, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }}><div className="onboarding-symbol"><Sparkles size={28} /></div><span className="eyebrow">WELCOME TO YOUR UNIVERSE</span><h2>Every great journey<br />starts with curiosity.</h2><p>Let's make this learning space yours. You can change these details later.</p><label htmlFor="learner-name">What should we call you?</label><input id="learner-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={24} /><label htmlFor="learner-level">Your learning level</label><select id="learner-level" value={level} onChange={(e) => setLevel(e.target.value)}><option>Class 6–8</option><option>Class 9–10</option><option>Class 11–12</option><option>University</option></select><button className="button-primary onboarding-submit" onClick={() => onFinish(name.trim() || "Explorer", level)}>Enter my universe <ArrowRight size={16} /></button><small>ShikhoAI prototype · Demo progress is stored on this device.</small></motion.div></motion.div>;
 }
 
 function App() {
-  const [view, setView] = useState("world");
-  const [activeZone, setActiveZone] = useState("science");
-  const [liteMode, setLiteMode] = useState(false);
-  const activeDestination = useMemo(() => destinations.find((zone) => zone.id === activeZone), [activeZone]);
-  function openZone(id) {
-    setActiveZone(id);
-    setView("zone");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const [view, setView] = useState("dashboard");
+  const [progress, setProgress] = useState(readProgress);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [onboarding, setOnboarding] = useState(() => !window.localStorage.getItem("shikho-ai-onboarded"));
+  const [learnerName, setLearnerName] = useState(() => window.localStorage.getItem("shikho-ai-name") || "Explorer");
+  const [learnerLevel, setLearnerLevel] = useState(() => window.localStorage.getItem("shikho-ai-level") || "Class 9–10");
+  const [toast, setToast] = useState("");
+  useEffect(() => { window.localStorage.setItem("shikho-ai-progress-v2", JSON.stringify(progress)); }, [progress]);
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); document.querySelector(".topbar-search input")?.focus(); }
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const addXp = (amount, kind) => {
+    setProgress((current) => ({
+      ...current,
+      xp: current.xp + amount,
+      completedQuests: kind === "quest" ? current.completedQuests + 1 : current.completedQuests,
+      experiments: kind === "experiment" ? current.experiments + 1 : current.experiments,
+      focusMinutes: kind === "focus" ? current.focusMinutes + 25 : current.focusMinutes,
+      mastered: kind === "math" ? Math.min(20, current.mastered + 1) : current.mastered
+    }));
+    setToast("+" + amount + " XP added to your journey");
+    window.setTimeout(() => setToast(""), 2600);
+  };
+  function finishOnboarding(name, level) {
+    setLearnerName(name); setLearnerLevel(level); setOnboarding(false);
+    window.localStorage.setItem("shikho-ai-onboarded", "yes"); window.localStorage.setItem("shikho-ai-name", name); window.localStorage.setItem("shikho-ai-level", level);
   }
-  return (
-    <div className={liteMode ? "app lite-mode" : "app"}>
-      <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
-      <Topbar view={view} setView={setView} openZone={openZone} liteMode={liteMode} setLiteMode={setLiteMode} />
-      <main className="main-shell">
-        {view === "world" ? <WorldView openZone={openZone} liteMode={liteMode} /> : <ZoneView zoneId={activeDestination ? activeDestination.id : activeZone} setView={setView} />}
-      </main>
-      <footer className="app-footer"><Brand /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>ROUND 1 · FRONTEND CONCEPT</span></footer>
-    </div>
-  );
+  const zone = destinations.find((item) => item.id === view);
+  const page = useMemo(() => {
+    if (view === "dashboard") return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
+    if (view === "learning") return <LearningPath setView={setView} searchQuery={searchQuery} />;
+    if (view === "quests" || view === "challenge") return <><ZoneHeader zone={{ ...destinations[3], title: "Challenge Zone" }} setView={setView} /><ChallengeZone addXp={addXp} progress={progress} /></>;
+    if (view === "flashcards") return <><ZoneHeader zone={destinations[4]} setView={setView} /><Flashcards addXp={addXp} /></>;
+    if (view === "mentor") return <><ZoneHeader zone={destinations[2]} setView={setView} /><MentorRoom /></>;
+    if (view === "science") return <><ZoneHeader zone={destinations[0]} setView={setView} /><ScienceLab addXp={addXp} progress={progress} /></>;
+    if (view === "math") return <><ZoneHeader zone={destinations[1]} setView={setView} /><MathArena addXp={addXp} /></>;
+    if (view === "focus") return <><ZoneHeader zone={{ id: "focus", title: "Focus Mode", subtitle: "A quiet space for deep work", icon: Timer, color: "violet", eyebrow: "DEEP WORK SESSION", xp: 50 }} setView={setView} /><FocusMode progress={progress} addXp={addXp} /></>;
+    if (view === "progress") return <ProgressObservatory progress={progress} setView={setView} />;
+    return <Dashboard setView={setView} progress={progress} searchQuery={searchQuery} />;
+  }, [view, progress, searchQuery]);
+  return <div className="app-shell"><div className="ambient-glow ambient-left" /><div className="ambient-glow ambient-right" /><Sidebar view={view} setView={setView} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} progress={progress} /><div className="main-area"><Topbar view={view} setView={setView} progress={progress} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /><main className="main-content"><AnimatePresence mode="wait">{page}</AnimatePresence></main><footer className="app-footer"><Brand small /><span>Curiosity has no limits. <b>Keep exploring.</b></span><span>SHIKHOAI · FRONTEND PROTOTYPE</span></footer></div>
+    <AnimatePresence>{onboarding && <Onboarding onFinish={finishOnboarding} />}</AnimatePresence><AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><CheckCircle2 size={16} /> {toast}</motion.div>}</AnimatePresence>
+  </div>;
 }
 
 export default App;
