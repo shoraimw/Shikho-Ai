@@ -609,3 +609,60 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
 .planetarium-renderer.webgl-unavailable:after{content:"3D graphics are unavailable in this browser";position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:9px;letter-spacing:.4px;color:#aab6d5;background:radial-gradient(circle at 50% 45%,rgba(116,103,204,.22),transparent 55%)}
 .planetarium-renderer.compact.webgl-unavailable:after{content:"🌍";font-size:76px;color:transparent;text-shadow:0 0 28px rgba(105,194,235,.5);background:radial-gradient(circle at 36% 30%,#a8d8ed,#4474b9 55%,#141c45 80%);background-clip:text;-webkit-background-clip:text}
+
+
+/* Readability improvements for the homepage dashboard */
+.main-area .topbar-title>strong{font-size:16px}
+.main-area .topbar-breadcrumb{font-size:9px}
+.main-area .topbar-search input{font-size:13px}
+.main-area .top-xp{font-size:12px}
+.main-area .top-xp strong{font-size:14px}
+.main-area .top-xp small{font-size:10px}
+.main-area .top-profile{font-size:12px}
+.sidebar .side-link{font-size:13px}
+.sidebar .sidebar-label{font-size:10px}
+.sidebar .world-shortcut{font-size:12px}
+.sidebar .sidebar-quest-kicker{font-size:9px}
+.sidebar .sidebar-quest p{font-size:11px;line-height:1.6}
+.sidebar .sidebar-quest button{font-size:11px}
+.sidebar .profile-details strong{font-size:12px}
+.sidebar .profile-details small{font-size:10px}
+.main-content .welcome-copy-block .eyebrow,
+.main-content .section-title-row .eyebrow,
+.main-content .bottom-promo .eyebrow{font-size:10px;letter-spacing:1.25px}
+.main-content .welcome-copy-block>p{font-size:15px;line-height:1.7;max-width:410px}
+.main-content .welcome-actions .button-primary,
+.main-content .welcome-actions .button-ghost{font-size:12px;padding:12px 15px}
+.main-content .hero-level-top small{font-size:9px}
+.main-content .hero-level-top strong{font-size:13px}
+.main-content .hero-level-foot{font-size:9px}
+.main-content .stat-card small{font-size:9px;letter-spacing:.8px}
+.main-content .stat-card strong{font-size:21px}
+.main-content .stat-card span{font-size:10px}
+.main-content .section-title-row h2{font-size:22px}
+.main-content .section-title-row h3{font-size:16px}
+.main-content .section-link{font-size:12px}
+.main-content .world-legend{font-size:10px}
+.main-content .bottom-promo>div strong{font-size:14px}
+.main-content .bottom-promo>div small{font-size:11px;line-height:1.6}
+.main-content .bottom-promo .button-secondary{font-size:12px;padding:11px 14px}
+.main-content .weekly-foot{font-size:11px}
+.main-content .weekly-day small{font-size:10px}
+
+@media(max-width:1000px){
+  .main-content .welcome-copy-block>p{font-size:14px}
+}
+@media(max-width:620px){
+  .main-content .welcome-copy-block h1{font-size:clamp(29px,8vw,38px);letter-spacing:-1.3px}
+  .main-content .welcome-copy-block>p{font-size:14px}
+  .main-content .welcome-copy-block .eyebrow,
+  .main-content .section-title-row .eyebrow,
+  .main-content .bottom-promo .eyebrow{font-size:9px;letter-spacing:1px}
+  .main-content .welcome-actions .button-primary,
+  .main-content .welcome-actions .button-ghost{font-size:11px;padding:10px 11px}
+  .main-content .section-title-row h2{font-size:19px}
+  .main-content .stat-card small{font-size:8px}
+  .main-content .stat-card span{font-size:9px}
+  .main-content .bottom-promo>div strong{font-size:13px}
+  .main-content .bottom-promo>div small{font-size:10px}
+}
