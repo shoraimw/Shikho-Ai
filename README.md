@@ -3,26 +3,37 @@
 **Team:** Neural Nexus  
 **Competition:** Aethermind 2026 · BRAC University Computer Club  
 **Track:** Education (EdTech)  
-**SDG alignment:** UN Sustainable Development Goal 4.1 — Quality Education
+**SDG alignment:** UN Sustainable Development Goal 4 — Quality Education
 
 > Don't just study. Explore, understand, and master.
 
-ShikhoAI is a game-inspired learning platform concept for Bangladeshi students. It turns learning into an explorable universe with interactive subject zones, short challenges, visual experiments, progress feedback, and a bilingual learning-companion concept.
+ShikhoAI is a game-inspired learning platform concept for students. It turns learning into an explorable universe with animated subject portals, interactive experiments, short challenges, revision tools, focus sessions, and a bilingual learning-companion experience.
 
-## Round 1 prototype status
+## Current prototype
 
-This repository currently contains a **frontend-only, static prototype** for the Aethermind Round 1 submission.
+This repository contains a **frontend prototype** built with React and Vite.
 
-The interface demonstrates:
-- A game-inspired learning universe with five clickable destinations.
-- Science Lab: a rule-based Newton's second-law visual experiment.
-- Math Arena: a simple interactive arithmetic gate.
-- Alo Mentor: a scripted chat experience to demonstrate the intended bilingual tutor interaction.
-- Challenge Zone: a sample multiple-choice learning quest.
-- Progress Observatory: illustrative skill-mastery indicators.
-- Responsive layouts and a 3D-inspired / lightweight visual mode.
+### Implemented experiences
 
-**Important:** All learner statistics, progress indicators, quiz content, and mentor responses in this Round 1 prototype are illustrative demo content. There is no live AI model, API integration, backend, authentication, or database in this version. The prototype must not be presented as a production-ready learning service.
+- **Animated learning universe:** interactive subject portals, floating planets, orbital effects, and responsive navigation.
+- **Science Lab:** adjustable force and mass controls with a live Newton's second-law calculation and animated object movement.
+- **Math Arena:** multi-question practice with answer validation, worked explanations, and a score summary.
+- **Alo study companion:** Bangla/English language toggle, topic-specific sample explanations, quick prompts, and chat-style interaction.
+- **Daily quests:** a mixed-subject knowledge check with feedback and demo XP rewards.
+- **Memory Garden:** flip-style flashcards, active-recall prompts, and deck progress.
+- **Focus Mode:** 15-, 25-, and 45-minute focus sessions with pause, reset, and completion rewards.
+- **Progress Observatory:** XP, learning streak, skill indicators, achievements, and next-step suggestions.
+- **Personal onboarding:** learner display name and level selection.
+- **Local persistence:** demo XP, streak, and activity values are stored in the browser using localStorage.
+- **Responsive layout:** desktop, tablet, and mobile navigation and layouts.
+
+### Prototype limitations
+
+This is not yet a production learning service:
+- Alo uses local example responses; no live AI model or external AI API is connected.
+- Progress, achievements, and learning records are demo data stored locally in the browser, not synced to a server.
+- There is no user authentication, shared database, teacher dashboard, or cloud progress sync yet.
+- Learning content is a small demonstration set and needs curriculum review before educational release.
 
 ## Run locally
 
@@ -36,39 +47,24 @@ To create a production build, run `npm run build`, then `npm run preview`.
 
 ## Technology
 
-- React
-- Vite
-- CSS (responsive layouts, gradients, transitions, and CSS-based 3D styling)
-- Google Fonts: Space Grotesk, DM Sans, and Hind Siliguri
-
-## Planned product direction
-
-The longer-term product direction is a personalized learning experience with curriculum-grounded explanations, adaptive practice, misconception detection, spaced revision, Bangla/English support, and learning analytics. These are planned capabilities, not implemented features in this Round 1 frontend.
-
-The intended build plan, subject to the Aethermind competition schedule, is to implement and test backend, database, and AI functionality only during the officially permitted product-building window.
+- React 18
+- Vite 6
+- Framer Motion for transitions and motion
+- Lucide React for icons
+- CSS with responsive layouts, gradients, animations, and 3D-inspired effects
+- Browser localStorage for prototype progress
 
 ## AI and third-party tool disclosure
 
-- **OpenAI ChatGPT:** used as an AI-assisted development tool for frontend planning, code scaffolding, UI copy, and implementation support.
-- **Vite and React:** used to build and run the frontend prototype.
+- **OpenAI ChatGPT:** used as an AI-assisted development tool for planning, code scaffolding, UI copy, and implementation support.
+- **Framer Motion and Lucide React:** used for UI motion and iconography.
 - **Google Fonts:** used for typography.
-- No external AI API or AI model is called by this Round 1 prototype.
+- No external AI model is called by this frontend prototype.
+
+## Deployment
+
+The intended hosting platform is Vercel. When the Vercel project is connected to this GitHub repository and its production branch is `main`, pushes to `main` can trigger automatic deployments. The Vercel project and deployment are managed in the hosting account that owns them.
 
 ## License
 
 This project is released under the MIT License. See [LICENSE](./LICENSE).
-
-## Publish the public prototype
-
-The repository includes a GitHub Pages deployment workflow at `.github/workflows/deploy-pages.yml`.
-
-Before the first deployment, the repository owner must enable Pages once:
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions** and save.
-3. Open **Actions → Deploy ShikhoAI to GitHub Pages** and rerun the workflow (or push a new commit).
-
-After a successful deployment, the expected public URL is:
-
-`https://shoraimw.github.io/Shikho-Ai/`
-
-The URL is not live until the Pages workflow completes successfully.
